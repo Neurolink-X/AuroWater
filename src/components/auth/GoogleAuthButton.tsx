@@ -21,12 +21,12 @@ export default function GoogleAuthButton({ returnTo, disabled=false }: {returnTo
       if (failure) throw failure;
     } catch {
       safeSessionRemove('aw_google_return');
-      setError('Google sign-in could not start. Please try again or sign in with email.');
+      setError('Could not open Google. Try again or sign in with email.');
       pending.current=false; setBusy(false);
     }
   }
   return <div className="my-4 space-y-3">
-    <button type="button" onClick={() => void start()} disabled={busy||disabled} className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-60">
+    <button type="button" onClick={() => void start()} disabled={busy||disabled} className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 text-base font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-60">
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48"><path fill="#4285F4" d="M43.6 24.5c0-1.5-.1-2.9-.4-4.3H24v8.2h11a9.4 9.4 0 0 1-4.1 6.2v5.3h6.7c3.9-3.6 6-9 6-15.4Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.6-5L31 33.7a12 12 0 0 1-18-6.2H6v5.5A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M13 27.5a12 12 0 0 1 0-7V15H6a20 20 0 0 0 0 18Z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3l5.8-5.8A20 20 0 0 0 6 15l7 5.5A12 12 0 0 1 24 12Z"/></svg>
       {busy?'Opening Google…':'Continue with Google'}
     </button>
