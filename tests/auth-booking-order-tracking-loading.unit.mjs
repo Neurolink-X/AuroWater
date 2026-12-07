@@ -36,3 +36,16 @@ test('both route boundaries are static, and history uses the page skeleton durin
  assert.match(track,/if \(loadPromise\.current\) return loadPromise\.current/);
  assert.match(track,/Loading your live order details/);
 });
+
+test('account places frequent actions before profile details and keeps all distinct destinations',()=>{
+ const account=read('src/app/customer/account/page.tsx').split("// 'use client';")[0];
+ const orders=account.indexOf('href="/customer/history" className={');
+ const edit=account.indexOf('onClick={focusForm}');
+ const track=account.indexOf('href="/customer/history?filter=active"');
+ const address=account.indexOf('<Row href="/customer/addresses"');
+ const support=account.indexOf('<Row href="/customer/support"');
+ const profile=account.indexOf('{/* Profile form */}');
+ assert.ok(orders>=0 && orders<edit && edit<track && track<address && address<support && support<profile);
+ for(const path of ['/customer/addresses','/customer/support','/customer/subscriptions','/customer/loyalty','/customer/home','/customer/referrals','/customer/account-recovery','/terms'])assert.equal(account.split('<Row href="'+path+'"').length,2,path);
+ assert.match(account,/onClick=\{\(\) => setSignOutOpen\(true\)\}/);
+});
