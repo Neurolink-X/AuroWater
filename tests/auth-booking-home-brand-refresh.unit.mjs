@@ -7,9 +7,9 @@ const lum=h=>h.match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:
 test('homepage auth and booking visual palette is scoped and primary CTA contrast exceeds AA',()=>{
  assert.match(home,/\.aw-home\{--navy:#0B3064/);
  assert.match(home,/\.aw-hero-bg\{background:linear-gradient\(135deg,#0754B8/);
- assert.match(home,/\.aw-hero-bg \.aw-btn\{background:#FFFFFF;color:#0754B8/);
- assert.ok((lum('FFFFFF')+.05)/(lum('0754B8')+.05)>=4.5);
- assert.ok((lum('BDEBFF')+.05)/(lum('0754B8')+.05)>=4.5);
+ assert.match(home,/\.aw-hero-bg \.aw-btn\{background:#FFFFFF;color:#083B80/);
+ assert.ok((lum('FFFFFF')+.05)/(lum('083B80')+.05)>=4.5);
+ assert.ok((lum('94E8FF')+.05)/(lum('0754B8')+.05)>=4.5);
  assert.doesNotMatch(home,/\.aw-btn\{[^}]*animation:aw-grad/);
  assert.match(page,/themeColor: '#0754B8'/);
 });

@@ -49,8 +49,9 @@ test('mobile bottom navigation acknowledges taps before route content arrives', 
 });
 
 test('service and admin tab selection does not wait for exit or low priority state', () => {
-  assert.ok(home.includes('<AnimatePresence mode="sync">'));
-  assert.ok(home.includes('transition={{ duration: 0.12 }}'));
+  assert.ok(!home.includes('import { motion, AnimatePresence }'));
+  assert.match(home, /<div key=\{svc\} className="aw-glass[^"]+" role="tabpanel">/);
+  assert.match(home, /setSvc\(/);
   assert.ok(admin.includes('activeTabRef.current = key;'));
   assert.ok(admin.includes('setTab(key);'));
   assert.ok(!admin.includes('startTransition(() => setTab(key))'));

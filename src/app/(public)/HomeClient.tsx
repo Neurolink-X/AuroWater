@@ -5,7 +5,6 @@ import Link from 'next/link';
 import BookingIntentLink from '@/components/navigation/BookingIntentLink';
 import Image from 'next/image';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { TRUST_REVIEWS } from '@/lib/trust-reviews';
 import { useSettings } from '@/hooks/useSettings';
 import { PRICING, ORDER_FEES, FAQS, MAX_LOCK_MONTHS, planForQty } from '@/lib/marketing-pricing';
@@ -206,28 +205,48 @@ function PricingSection({ normal, chilled, deliveryFee, plumberFee, tankFee }: {
   );
 }
 
+// Four product photo-style crops share one small local WebP sprite.
+function PriceCardArt({ index }: { index: number }) {
+  return <span aria-hidden="true" className="aw-price-art" style={{backgroundPosition:`${index * 100 / 3}% center`}} />;
+}
+
 /* ───────── PAGE ───────── */
 export default function HomeClient({ initialCities }: { initialCities: City[] }) {
   const [directoryCities, setDirectoryCities] = useState<City[]>(initialCities);
+  const [directoryState, setDirectoryState] = useState<'loading' | 'ready' | 'error'>(initialCities.length ? 'ready' : 'loading');
   const LIVE_CITIES = directoryCities.filter(city => city.status === 'active');
   const PILOT_CITIES = directoryCities.filter(city => city.status === 'coming_soon');
   const PIN_CITIES = directoryCities.filter(city => city.status === 'waitlist');
   const LIVE_CITY_NAMES = LIVE_CITIES.map(city => city.name).join(', ') || 'supported areas';
   const PIN_CITY_NAMES = PILOT_CITIES.map(city => city.name).join(', ');
+  let coverageMessage = `Active cities: ${LIVE_CITY_NAMES}. Check your exact PIN and service before placing an order.`;
+  if (directoryState === 'ready' && LIVE_CITIES.length === 0) coverageMessage = 'No active cities are currently listed. Check your address or request coverage.';
+  if (directoryState === 'loading') coverageMessage = 'Checking current city coverage…';
+  if (directoryState === 'error') coverageMessage = 'City coverage is temporarily unavailable. Check your exact address during booking.';
 
   useEffect(() => {
     let active = true;
-    const controller = new AbortController();
+    let pending: AbortController | null = null;
     const refresh = () => {
+      if (pending) return;
+      const controller = new AbortController();
+      pending = controller;
+      const timeout = window.setTimeout(() => controller.abort(), 8_000);
       void fetch('/api/cities', { cache: 'no-store', signal: controller.signal })
         .then(async response => { if (!response.ok) throw new Error('City directory unavailable'); return response.json() as Promise<City[]>; })
-        .then(rows => { if (active) setDirectoryCities(Array.isArray(rows) ? rows : []); })
-        .catch(() => { if (active && !controller.signal.aborted) setDirectoryCities([]); });
+        .then(rows => {
+          if (!Array.isArray(rows)) throw new Error('Invalid city directory');
+          if (active) { setDirectoryCities(rows); setDirectoryState('ready'); }
+        })
+        .catch(() => { if (active) { setDirectoryCities([]); setDirectoryState('error'); } })
+        .finally(() => { window.clearTimeout(timeout); pending = null; });
     };
+    // Do not wait for a focus event after removing the server-side startup wait.
+    refresh();
     const onFocus = () => { if (document.visibilityState === 'visible') refresh(); };
     window.addEventListener('focus', onFocus);
     window.addEventListener('online', onFocus);
-    return () => { active = false; controller.abort(); window.removeEventListener('focus', onFocus); window.removeEventListener('online', onFocus); };
+    return () => { active = false; pending?.abort(); window.removeEventListener('focus', onFocus); window.removeEventListener('online', onFocus); };
   }, []);
   // BookingIntentLink preserves Next.js viewport/intent prefetch. Avoid an extra
   // homepage-wide speculative /book request during slow-4G first paint.
@@ -263,6 +282,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
     return service;
   }), [pricingReady, currentNormal, currentChilled, currentPlumbing, currentTank]);
   const [founding, setFounding] = useState<{ count: number } | null>(null);
+  const [foundingRefresh, setFoundingRefresh] = useState(0);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [msg, setMsg] = useState<string | null>(null);
@@ -295,15 +315,17 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
 
   useEffect(() => {
     let off = false;
-    (async () => {
+    const controller = new AbortController();
+    const load = async () => {
       try {
-        const res = await fetch('/api/founding-members', { cache: 'no-store' });
+        const res = await fetch('/api/founding-members', { cache: 'no-store', signal:controller.signal });
         const json = (await res.json()) as { success: boolean; data: { count: number } };
-        if (!off && json?.success) setFounding(json.data);
-      } catch { /* silent */ }
-    })();
-    return () => { off = true; };
-  }, []);
+        if (!off && res.ok && json?.success && Number.isSafeInteger(json.data?.count) && json.data.count >= 0) setFounding(json.data);
+      } catch { /* noncritical section */ }
+    };
+    const timer = window.setTimeout(() => void load(), foundingRefresh === 0 ? 1200 : 0);
+    return () => { off = true; window.clearTimeout(timer); controller.abort(); };
+  }, [foundingRefresh]);
 
   const claimed = Math.min(founding?.count ?? 0, 100);
   const left = useMemo(() => [...TRUST_REVIEWS, ...TRUST_REVIEWS], []);
@@ -311,6 +333,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (busy) return;
     setMsg(null);
     if (!name.trim() || !phone.trim()) { setMsg('Please enter your name and phone.'); return; }
     setBusy(true);
@@ -318,7 +341,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
       const res = await fetch('/api/founding-members', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.trim(), phone: phone.trim() }) });
       const json = (await res.json()) as { success: boolean; error?: string; message?: string };
       if (!res.ok || !json?.success) setMsg(json?.error ?? 'Could not save. Please try again.');
-      else { setMsg(json?.message ?? "Welcome! 🎉 We'll confirm your spot by WhatsApp."); setName(''); setPhone(''); setFounding(p => ({ count: (p?.count ?? 0) + 1 })); }
+      else { setMsg(json?.message ?? "Welcome! 🎉 We'll confirm your spot by WhatsApp."); setName(''); setPhone(''); setFoundingRefresh(version => version + 1); }
     } catch { setMsg('Network error. Please try again.'); }
     finally { setBusy(false); }
   };
@@ -337,10 +360,37 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         .aw-home,.aw-home *,.aw-home *::before,.aw-home *::after{box-sizing:border-box}
         .aw-home{font-family:var(--font-body);background:#F8FAFC}
         .aw-home .font-display{font-family:var(--font-display)}
+        .aw-hero-copy,.aw-hero-visual{min-width:0}
+        .aw-hero-copy h1,.hero-sub{overflow-wrap:break-word}
+        .hero-eyebrow{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+        .hero-eyebrow .aw-live{flex-shrink:0}
+        .aw-hero-actions{min-width:0}
+        .aw-hero-actions>a{min-width:0;max-width:100%;min-height:48px;flex-wrap:wrap;justify-content:center}
+        .aw-price-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+        .aw-price-card{overflow:hidden;min-width:0;--aw-art-size:40px}
+        @media (min-width:320px){.aw-price-card.has-art .aw-price-value{padding-inline-end:calc(var(--aw-art-size) + 4px);max-width:100%}}
+        .aw-price-card .aw-price-value{overflow-wrap:anywhere;white-space:normal}
+        .aw-price-card .aw-price-label{overflow-wrap:break-word}
+        @media (min-width:768px) and (max-width:1023px){.aw-price-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+        @media (min-width:1024px){.aw-hero-bg .hero-h{font-size:clamp(2.1rem,4vw,4.4rem)}.aw-hero-bg .hero-hi{font-size:clamp(1.8rem,3.4vw,3.4rem)}}
+        @media (max-width:359px){
+          .aw-hero-bg .aw-hero-actions>a{padding-inline:1rem}
+          .aw-price-card{padding-inline:.75rem}
+          .aw-price-card .aw-price-art-slot{right:-.125rem;top:-.125rem}
+          .aw-home #services .aw-glass{padding:1.25rem}
+          .aw-home .aw-tab{white-space:normal;padding-inline:.65rem}
+        }
+        @media (max-width:280px){.aw-price-grid{grid-template-columns:minmax(0,1fr)}}
         .hero-h{font-family:var(--font-display);font-weight:800;font-size:clamp(2.1rem,5.2vw,4.4rem);line-height:1.07;letter-spacing:-.5px;color:#fff;padding-block:.04em}
         .hero-hi{font-family:'Noto Sans Devanagari',system-ui,sans-serif;font-weight:700;font-size:clamp(1.8rem,5vw,3.4rem);line-height:1.35;color:#fff}
-        .hero-acc{color:#A5E0FF}
-        .hero-sub{font-size:clamp(.95rem,1.8vw,1.15rem);line-height:1.65;color:#F1F8FF;max-width:34rem}
+        .hero-acc{color:#94E8FF}
+        .aw-hero-copy h1{text-shadow:0 2px 7px rgba(0,22,63,.34)}
+        .aw-price-art{display:block;width:var(--aw-art-size);height:var(--aw-art-size);pointer-events:none;background-image:url('/images/price-card-products-v1.webp');background-size:400% 100%;background-repeat:no-repeat;border-radius:7px;mask-image:radial-gradient(ellipse 73% 74% at center,#000 57%,transparent 100%);transition:transform .18s ease-out}
+        @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.aw-price-card:hover .aw-price-art{transform:translateY(-2px)}}
+        @media (min-width:1024px) and (max-width:1279px){.aw-price-card{--aw-art-size:26px}}
+        @media (max-width:359px){.aw-price-card{--aw-art-size:30px}}
+        @media (prefers-reduced-motion:reduce){.aw-price-art{transition:none}}
+        .hero-sub{font-size:clamp(.95rem,1.8vw,1.15rem);line-height:1.65;color:#FFFFFF;max-width:34rem;text-shadow:0 1px 4px rgba(0,22,63,.28)}
         .hero-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:5px 14px;border-radius:99px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.32);font-size:11px;font-weight:700;color:#FFFFFF;margin-bottom:18px}
         @keyframes aw-mql{from{transform:translateX(0)}to{transform:translateX(-50%)}}
         @keyframes aw-mqr{from{transform:translateX(-50%)}to{transform:translateX(0)}}
@@ -378,9 +428,13 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         .aw-input{background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:12px 16px;font-size:.875rem;color:#0f172a;width:100%;outline:none}
         .aw-input:focus{border-color:#0ea5e9;box-shadow:0 0 0 3px rgba(14,165,233,.15)}
         .aw-hero-bg{background:linear-gradient(135deg,#0754B8 0%,#064A9B 60%,#08376E 100%)}
-        .aw-hero-bg::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(3,24,62,.36) 0,rgba(3,24,62,.26) 260px,transparent 480px)}
-        .aw-hero-bg .aw-btn{background:#FFFFFF;color:#0754B8;box-shadow:0 4px 12px rgba(0,0,0,.13)}
+        .aw-hero-bg::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(3,24,62,.44) 0,rgba(3,24,62,.30) 260px,transparent 480px)}
+        .aw-hero-bg .aw-btn{background:#FFFFFF;color:#083B80;box-shadow:0 4px 0 rgba(0,30,74,.30),0 7px 13px rgba(0,25,65,.22)}
         .aw-hero-bg .aw-btn:hover{background:#EAF5FF}
+        .aw-hero-bg .aw-btn-ol{background:#124F96;border-color:#C5E8FF;color:#FFFFFF;font-weight:700;box-shadow:0 3px 0 rgba(0,30,74,.26),0 6px 12px rgba(0,25,65,.16)}
+        .aw-hero-bg .aw-btn-ol:hover{background:#185CA7}
+        .aw-hero-bg .aw-btn:active,.aw-hero-bg .aw-btn-ol:active{box-shadow:0 2px 5px rgba(0,25,65,.24);transform:translateY(1px)}
+        @media (prefers-reduced-motion:reduce){.aw-hero-bg .aw-btn,.aw-hero-bg .aw-btn-ol{transition:none;transform:none}}
         .aw-home #services .aw-glass,.aw-home #how-it-works .aw-glass{background:#FFFFFF;border-color:#D8E6F5;box-shadow:0 4px 14px rgba(11,48,100,.05)}
         .aw-home #services .aw-tab{background:#FFFFFF;border-color:#CADCF0;color:#124B85;min-height:44px}
         .aw-home #services .aw-tab.active{background:#0754B8;color:#FFFFFF;border-color:#0754B8}
@@ -403,6 +457,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                   /* Mobile LCP must paint from SSR HTML, not await Framer Motion hydration. */
                   .aw-hero-copy,.aw-hero-visual{opacity:1!important;transform:none!important}
                 }
+        @media (max-width:359px){.aw-hero-bg .hero-price-line{white-space:normal}}
         .aw-campaign-rail{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding:5px 2px 14px}
         .aw-campaign-card{flex:0 0 min(84vw,340px);scroll-snap-align:start;position:relative;isolation:isolate;overflow:hidden}
         .aw-campaign-spark{position:absolute;right:18px;top:10px;font-size:27px;pointer-events:none;opacity:.7}
@@ -422,8 +477,8 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
             <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-10 sm:py-16 lg:py-20 w-full">
               <div className="grid grid-cols-1 lg:grid-cols-[1.1fr,1fr] gap-7 lg:gap-12 items-center">
 
-                <motion.div className="aw-hero-copy" initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7 }}>
-                  <div className="hero-eyebrow"><span className="aw-live" aria-hidden="true" />Check live coverage in {LIVE_CITY_NAMES}</div>
+                <div className="aw-hero-copy">
+                  <div className="hero-eyebrow" role="status"><span className="aw-live" aria-hidden="true" />{directoryState === 'ready' && LIVE_CITIES.length > 0 ? `Check live coverage in ${LIVE_CITY_NAMES}` : directoryState === 'loading' ? 'Checking current city coverage…' : 'Check availability for your address'}</div>
                   <h1 className="mb-6">
                     <span className="hero-hi block">शुद्ध पानी। <span className="hero-acc">सीधे आपके दरवाज़े तक।</span></span>
                     {/* Keep mobile heading line-height stable during initial pricing verification. */}
@@ -433,37 +488,37 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                   <p className="hero-sub mb-8">
                     Order 20L RO cans, book a plumber or schedule water tank cleaning. See the price before you confirm, and lock your price with a monthly plan.
                   </p>
-                  <div className="flex flex-wrap gap-3 mb-8">
+                  <div className="aw-hero-actions flex flex-wrap gap-3 mb-8">
                     <BookingIntentLink href="/book?service=water_can" className="aw-btn px-7 py-3.5 text-sm sm:text-base">💧 Order Water</BookingIntentLink>
                     <BookingIntentLink href="/book?service=plumbing" className="aw-btn-ol px-6 py-3.5 text-sm sm:text-base">🔧 Book Plumber</BookingIntentLink>
                     <BookingIntentLink href="/book?service=tank_cleaning" className="aw-btn-ol px-6 py-3.5 text-sm sm:text-base">🧽 Clean My Tank</BookingIntentLink>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="aw-price-grid gap-3">
                     {[
                       [displayPrice(currentNormal), 'Normal RO · 20L'],
                       [displayPrice(currentChilled), 'Chilled RO · 20L'],
                       [`${MAX_LOCK}mo`, 'Price lock on plans'],
                       [displayPrice(currentTank), 'Tank cleaning from'],
-                    ].map(([v, l]) => (
-                      <div key={l} className="rounded-xl border border-white/25 bg-white/[0.12] px-4 py-3">
-                        <div className={`flex min-h-7 items-center whitespace-nowrap font-black text-white ${!pricingReady && l !== 'Price lock on plans' ? 'text-sm' : 'text-xl'}`}>{v}</div>
-                        <div className="mt-1 text-xs text-blue-50">{l}</div>
+                    ].map(([v, l], index) => (
+                      <div key={l} className={`aw-price-card min-w-0 rounded-xl border border-white/25 bg-white/[0.12] px-4 py-3 ${(pricingReady || index === 2) && v.length <= 5 ? 'has-art' : ''}`}>
+                        <div className={`flex min-h-7 items-center whitespace-nowrap font-black text-white ${!pricingReady && l !== 'Price lock on plans' ? 'text-sm' : 'text-xl'} relative`}><span className="aw-price-value relative z-10 min-w-0">{v}</span>{(pricingReady || index === 2) && v.length <= 5 && <span className="aw-price-art-slot pointer-events-none absolute -right-1 -top-2 hidden min-[320px]:block"><PriceCardArt index={index}/></span>}</div>
+                        <div className="aw-price-label mt-1 text-xs text-blue-50">{l}</div>
                       </div>
                     ))}
                   </div>
                   <p className="mt-4 text-xs text-blue-100">Cash + UPI where available · Hindi &amp; English support</p>
-                </motion.div>
+                </div>
 
-                <motion.div className="aw-hero-visual flex flex-col gap-4" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15, duration: 0.7 }}>
+                <div className="aw-hero-visual flex flex-col gap-4">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {[
-                      { src: 'https://images.unsplash.com/photo-1739528660620-89a665b3a4db?auto=format&fit=crop&w=1000&q=80', alt: 'Clean 20 litre RO drinking water dispenser for home delivery', tag: '20L RO cans', priority: true },
+                      { src: '/images/water_can.webp', alt: 'Clean 20 litre RO drinking water dispenser for home delivery', tag: '20L RO cans', priority: false },
                       { src: '/Friendly Kitchen Water Service Team.png', alt: 'Illustrative scene of a water can being delivered at a doorstep', tag: 'How delivery works', priority: false },
                       { src: '/mentinence image.png', alt: 'Illustrative plumbing and tank-care scene', tag: 'Plumbing & tanks', priority: false },
                     ].map(im => (
                       <figure key={im.tag} className="relative overflow-hidden rounded-2xl border border-white/25 bg-white/[0.12]">
                         <div className="relative aspect-[4/3] w-full">
-                          <Image src={im.src} alt={im.alt} fill priority={im.priority} sizes="(max-width:640px) 100vw, 18vw" className="object-cover" />
+                          <Image src={im.src} alt={im.alt} fill priority={im.priority} sizes="(max-width:639px) 100vw, (max-width:1023px) 31vw, 16vw" className="object-cover" />
                         </div>
                         <figcaption className="px-3 py-2 text-xs font-semibold text-white">{im.tag}</figcaption>
                       </figure>
@@ -479,7 +534,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                     </ul>
                     <Link href="#pricing" className="mt-4 inline-block text-sm font-bold text-white underline-offset-4 hover:underline">Calculate your savings →</Link>
                   </div>
-                </motion.div>
+                </div>
               </div>
             </div>
           </div>
@@ -545,8 +600,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                 <button key={x.title} type="button" role="tab" aria-selected={svc === i} onClick={() => setSvc(i)} className={`aw-tab ${svc === i ? 'active' : ''}`}>{x.icon} {x.title}</button>
               ))}
             </div>
-            <AnimatePresence mode="sync">
-              <motion.div key={svc} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.12 }} className="aw-glass max-w-3xl mx-auto p-8 sm:p-10" role="tabpanel">
+              <div key={svc} className="aw-glass max-w-3xl mx-auto p-8 sm:p-10" role="tabpanel">
                 <div className="flex flex-col sm:flex-row items-start gap-6">
                   <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl flex-shrink-0" style={{ background: `${s.accent}22`, border: `1.5px solid ${s.accent}55` }}>{s.icon}</div>
                   <div className="flex-1">
@@ -561,8 +615,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                     <BookingIntentLink href={s.href} className="aw-btn px-7 py-3 text-sm">{s.cta} →</BookingIntentLink>
                   </div>
                 </div>
-              </motion.div>
-            </AnimatePresence>
+              </div>
           </div>
         </section>
 
@@ -587,7 +640,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
           <div className="max-w-6xl mx-auto px-5 sm:px-8">
             <div className="text-center mb-10">
               <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Water delivery, plumber &amp; tank cleaning near you</h2>
-              <p className="mt-2 text-slate-600 text-sm max-w-2xl mx-auto">Active cities: {LIVE_CITY_NAMES}. Check your exact PIN and service before placing an order.</p>
+              <p className="mt-2 text-slate-600 text-sm max-w-2xl mx-auto" role="status">{coverageMessage}</p>
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {LIVE_CITIES.map(c => (
@@ -623,7 +676,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                 </div>
               ))}
             </div>
-            <p className="mt-6 text-center text-xs text-slate-500">Not listed? Request your area: {directoryCities.length} cities in the directory.</p>
+            <p className="mt-6 text-center text-xs text-slate-500">{directoryState === 'ready' ? `Not listed? Request your area: ${directoryCities.length} cities in the directory.` : <Link href="/service-areas" className="underline">Check coverage or request your area →</Link>}</p>
           </div>
         </section>
 
@@ -784,9 +837,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                   <input id="f-phone" type="tel" value={phone} onChange={e => setPhone(e.target.value)} className="aw-input" placeholder="10-digit Indian mobile" autoComplete="tel" inputMode="tel" required />
                 </div>
                 <button type="submit" disabled={busy} className="aw-btn w-full justify-center py-3.5 text-sm" style={{ borderRadius: 14 }}>{busy ? '⏳ Saving…' : 'Join the first 100 →'}</button>
-                <AnimatePresence>
-                  {msg && <motion.p key="m" role="status" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={`text-sm text-center font-medium ${msg.includes('Welcome') ? 'text-emerald-700' : 'text-red-700'}`}>{msg}</motion.p>}
-                </AnimatePresence>
+                  {msg && <p key="m" role="status" className={`text-sm text-center font-medium ${msg.includes('Welcome') ? 'text-emerald-700' : 'text-red-700'}`}>{msg}</p>}
               </form>
             </div>
           </div>
@@ -829,3 +880,4 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
     </>
   );
 }
+
