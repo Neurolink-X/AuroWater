@@ -292,6 +292,32 @@ test('weekly public labels use readable dates and only real source-linked headli
  assert.ok(!page.includes('}\\n          <span'));
  assert.match(page,/post\.category !== WEEKLY_NEWS_CATEGORY/);
  assert.match(page,/post\.category === WEEKLY_NEWS_CATEGORY/);
- assert.match(page,/headlines\[0\] \|\| weeklyUpdateTitle\(post\)/);
+ assert.match(page,/lead\?\.title \|\| weeklyUpdateTitle\(post\)/);
  assert.match(page,/not independently fact-checked/);
+});
+
+test('weekly edition previews show distinct headlines, original publisher metadata and exact article anchors',async()=>{
+ const post=news.buildWeeklyPost([lead(1),lead(2),lead(3)],now);
+ const guide={...post,publishAt:post.publish_at,updatedAt:post.updated_at};
+ const stories=news.weeklyUpdateStories(guide);
+ assert.equal(stories.length,3);
+ assert.equal(stories[0].sectionId,'section-2');
+ assert.equal(stories[0].publisher,'The Hindu');
+ assert.equal(stories[0].sourceDate,'2026-11-15');
+ const Link=({children,href,prefetch: _prefetch,...props})=>React.createElement('a',{...props,href},children);
+ const page=moduleFrom('src/app/blog/page.tsx',{
+  'next/link':{default:Link},'next/image':{default:()=>null},
+  '@/lib/blog/managed-posts':{allPublishedGuides:async()=>[guide]},
+  '@/lib/blog/reviewed-news':{publishedNews:()=>[]},'@/lib/blog/weekly-news':news,
+ });
+ const html=renderToStaticMarkup(await page.default());
+ for(const story of stories){
+  assert.ok(html.includes(story.title));
+  assert.ok(html.includes('/blog/'+guide.slug+'#'+story.sectionId));
+ }
+ assert.match(html,/Also in this edition/);
+ assert.match(html,/The Hindu/);
+ assert.match(html,/Read full edition/);
+ assert.match(html,/not independently fact-checked/);
+ assert.doesNotMatch(html,/Includes \d+ more water-related/);
 });
