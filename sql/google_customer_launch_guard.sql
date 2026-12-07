@@ -15,19 +15,20 @@ DECLARE
  uid uuid := (event->>'user_id')::uuid;
  mail text;
  approved text;
+ verified_email text;
  google_only boolean;
 BEGIN
- IF event->>'authentication_method' <> 'oauth'
+ IF coalesce(event->>'authentication_method','') <> 'oauth'
  AND NOT (coalesce(claims->'amr','[]'::jsonb) @> '[{"method":"oauth"}]'::jsonb) THEN
    RETURN event;
  END IF;
- SELECT lower(btrim(u.email)),u.raw_app_meta_data->>'aurotap_google_link_approved_email'
- INTO mail,approved FROM auth.users u WHERE u.id=uid;
+ SELECT lower(btrim(u.email)),u.raw_app_meta_data->>'aurotap_google_link_approved_email',u.raw_app_meta_data->>'aurotap_email_ownership_verified'
+ INTO mail,approved,verified_email FROM auth.users u WHERE u.id=uid;
  SELECT NOT EXISTS(SELECT 1 FROM auth.identities i WHERE i.user_id=uid AND i.provider<>'google') INTO google_only;
  IF mail IS NULL
  OR NOT EXISTS(SELECT 1 FROM public.profiles p WHERE p.id=uid AND p.role='customer' AND p.status='active' AND p.is_active IS DISTINCT FROM false AND p.deleted_at IS NULL)
  OR NOT EXISTS(SELECT 1 FROM auth.identities i WHERE i.user_id=uid AND i.provider='google' AND i.identity_data->>'email_verified'='true' AND lower(btrim(i.identity_data->>'email'))=mail)
- OR (NOT google_only AND approved IS DISTINCT FROM mail) THEN
+ OR (NOT google_only AND (approved IS DISTINCT FROM mail OR verified_email IS DISTINCT FROM mail)) THEN
    RETURN jsonb_build_object('error',jsonb_build_object('http_code',403,'message','Use your existing sign-in method.'));
  END IF;
  RETURN jsonb_set(event,'{claims,aurotap_google_customer}','true'::jsonb,true);

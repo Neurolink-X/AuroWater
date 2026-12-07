@@ -21,8 +21,8 @@ export function googleOriginAllowed(url: URL): boolean {
 // Only examine these claims AFTER Supabase getUser or a successful code exchange.
 export function googleClaims(token: string): { hook: boolean; oauth: boolean } {
   try {
-    const part = token.split('.')[1];
-    const value = JSON.parse(atob(part.replace(/-/g,'+').replace(/_/g,'/'))) as {aurotap_google_customer?: boolean; amr?: {method?:string}[]};
+    const part = token.split('.')[1] ?? '';
+    const value = JSON.parse(atob(part.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(part.length/4)*4,'='))) as {aurotap_google_customer?: boolean; amr?: {method?:string}[]};
     return {hook: value.aurotap_google_customer === true, oauth: value.amr?.some(x => x.method === 'oauth') === true};
   } catch { return {hook:false,oauth:false}; }
 }
@@ -31,7 +31,7 @@ export function googleIdentityAllowed(user: User): boolean {
   const identities = user.identities ?? [];
   if (!email || !user.email_confirmed_at || !identities.some(i => i.provider === 'google' && i.identity_data?.email_verified === true && String(i.identity_data?.email ?? '').trim().toLowerCase() === email)) return false;
   // Legacy email/password signups may have been server-confirmed without proving email ownership.
-  return !identities.some(i => i.provider !== 'google') || user.app_metadata?.aurotap_google_link_approved_email === email;
+  return !identities.some(i => i.provider !== 'google') || (user.app_metadata?.aurotap_google_link_approved_email === email && user.app_metadata?.aurotap_email_ownership_verified === email);
 }
 export function activeGoogleCustomer(profile: ProfileRow): boolean {
   return profile.role === 'customer' && profile.status === 'active' && profile.is_active !== false && !profile.deleted_at;

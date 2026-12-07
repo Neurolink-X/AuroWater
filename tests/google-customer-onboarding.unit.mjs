@@ -13,7 +13,8 @@ test('Google email ownership and explicit password-proven opt-in for legacy mixe
  assert.equal(googleIdentityAllowed(u),true);
  const mixed={...u,identities:[...u.identities,{provider:'email'}]};
  assert.equal(googleIdentityAllowed(mixed),false);
- assert.equal(googleIdentityAllowed({...mixed,app_metadata:{aurotap_google_link_approved_email:u.email}}),true);
+ assert.equal(googleIdentityAllowed({...mixed,app_metadata:{aurotap_google_link_approved_email:u.email}}),false);
+ assert.equal(googleIdentityAllowed({...mixed,app_metadata:{aurotap_google_link_approved_email:u.email,aurotap_email_ownership_verified:u.email}}),true);
  assert.equal(googleIdentityAllowed({...u,identities:[{provider:'google',identity_data:{email:u.email,email_verified:false}}]}),false);
 });
 test('server-owned consent, active role, phone and city are required for Google booking',()=>{

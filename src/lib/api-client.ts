@@ -332,6 +332,7 @@ export type LoginResult = {
   refresh_token: string;
   expires_at: number | null;
   profile: ProfileRow;
+  google_link_enabled?: boolean;
 };
 
 export async function authRegister(body: {

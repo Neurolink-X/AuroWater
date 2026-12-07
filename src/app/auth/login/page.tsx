@@ -320,6 +320,7 @@ function LoginPageInner() {
       );
 
       toast.success('Welcome back! 👋');
+      if (enableGoogle && !result.google_link_enabled) toast.info('Google linking requires verified email ownership. You can continue using your password or contact account support.');
 
       const sanitized = safeReturnTo(
         searchParams.get('returnTo')
@@ -450,7 +451,7 @@ router.replace(destination);
               <Link
                 href="/"
                 className="inline-flex items-center gap-3 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
-                aria-label="AuroWater home"
+                aria-label="AuroTap home"
               >
                 <span className="flex h-11 w-11 items-center justify-center rounded-[14px] border border-white/10 bg-white/10 shadow-lg">
                   <Droplets className="h-6 w-6 text-cyan-300" />
@@ -458,7 +459,7 @@ router.replace(destination);
 
                 <span>
                   <span className="block text-lg font-black tracking-tight">
-                    AuroWater
+                    AuroTap
                   </span>
 
                   <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-white/45">
@@ -549,14 +550,14 @@ router.replace(destination);
               <Link
                 href="/"
                 className="flex items-center gap-2.5"
-                aria-label="AuroWater home"
+                aria-label="AuroTap home"
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 text-white shadow-sm">
                   <Droplets className="h-5 w-5" />
                 </span>
 
                 <span className="text-base font-black tracking-tight text-slate-950">
-                  AuroWater
+                  AuroTap
                 </span>
               </Link>
 
@@ -575,7 +576,7 @@ router.replace(destination);
                   </div>
 
                   <h2 className="text-[28px] font-black tracking-[-0.04em] text-slate-950 sm:text-3xl">
-                    Sign in to AuroWater
+                    Sign in to AuroTap
                   </h2>
 
                   <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
@@ -775,7 +776,7 @@ router.replace(destination);
                     </div>
                   )}
 
-                  {googleUiEnabled && <label className="mt-4 flex items-start gap-2 text-xs text-slate-600"><input type="checkbox" checked={enableGoogle} onChange={e=>setEnableGoogle(e.target.checked)} className="mt-0.5"/> <span>For customer accounts: allow future Google sign-in with this same email. Only select this if you own that Google account.</span></label>}
+                  {googleUiEnabled && <label className="mt-4 flex items-start gap-2 text-xs text-slate-600"><input type="checkbox" checked={enableGoogle} onChange={e=>setEnableGoogle(e.target.checked)} className="mt-0.5"/> <span>For verified customer accounts: allow future Google sign-in with this email.</span></label>}
                   {/* Submit */}
                   <button
                     type="submit"
@@ -815,7 +816,7 @@ router.replace(destination);
                     <div className="h-px flex-1 bg-slate-100" />
 
                     <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-300">
-                      New to AuroWater?
+                      New to AuroTap?
                     </span>
 
                     <div className="h-px flex-1 bg-slate-100" />

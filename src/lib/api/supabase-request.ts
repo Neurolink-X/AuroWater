@@ -17,6 +17,7 @@ import type {
 } from '@/lib/db/types';
 import { jsonErr } from '@/lib/api/json-response';
 import { createServiceClient } from '@/utils/supabase/server';
+import { activeGoogleCustomer, googleClaims, googleIdentityAllowed, googleServerEnabled } from '@/lib/auth/google-customer';
 
 export type AuthedContext = {
   accessToken: string;
@@ -175,6 +176,13 @@ const {
       502,
       'FORBIDDEN'
     );
+  }
+
+  const oauth = googleClaims(token);
+  if (oauth.hook || (googleServerEnabled() && oauth.oauth)) {
+    if (!oauth.hook || !googleIdentityAllowed(user) || !profile || !activeGoogleCustomer(profile as ProfileRow)) {
+      return authError('Please use your existing AuroTap sign-in method.',403,'FORBIDDEN');
+    }
   }
 
   /* ─────────────────────── Missing profile ─────────────────────── */

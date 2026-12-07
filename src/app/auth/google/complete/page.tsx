@@ -29,7 +29,7 @@ export default function GoogleCompletePage(){
   const [busy,setBusy]=useState(true),[error,setError]=useState('');
   const pending=useRef(false);
   useEffect(()=>{let cancelled=false;clearSession();
-    void call().then(async result=>{if(cancelled)return;setProfile(result);if(result.complete){await finish(result.profile,true);return;}setName(result.suggestedName??result.profile.full_name??'');setPhone(result.profile.phone??'');setCity(result.profile.city??'');}).catch(e=>{if(!cancelled)setError(e instanceof Error?e.message:'Please retry.');}).finally(()=>{if(!cancelled)setBusy(false);});
+    void call().then(async result=>{if(cancelled)return;setProfile(result);if(result.complete){await finish(result.profile);return;}setName(result.suggestedName??result.profile.full_name??'');setPhone(result.profile.phone??'');setCity(result.profile.city??'');}).catch(e=>{if(!cancelled)setError(e instanceof Error?e.message:'Please retry.');}).finally(()=>{if(!cancelled)setBusy(false);});
     return()=>{cancelled=true;};
   },[]);
   async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();if(pending.current)return;pending.current=true;setBusy(true);setError('');
@@ -40,8 +40,8 @@ export default function GoogleCompletePage(){
   async function cancel(){clearSession();await createClient().auth.signOut({scope:'local'}).catch(()=>{});window.location.replace('/auth/login');}
   return <main className="mx-auto max-w-md px-4 py-10"><div className="rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-sm sm:p-7">
     <Link href="/" className="font-black text-xl text-emerald-700">AuroTap</Link>
-    <h1 className="mt-4 text-xl font-bold">Complete your registration</h1>
-    <p className="mt-2 text-sm text-slate-600">We need your mobile number and city to deliver services. You only need to do this once.</p>
+    <h1 className="mt-4 text-xl font-bold">{profile?.complete?'Signing in to AuroTap':'Complete your registration'}</h1>
+    {!profile?.complete&&<p className="mt-2 text-sm text-slate-600">We need your mobile number and city to deliver services. You only need to do this once.</p>}
     {error&&<p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     {!profile&&busy&&<p role="status" className="mt-5 text-sm">Checking your account…</p>}
     {profile&&!profile.complete&&<form onSubmit={e=>void submit(e)} className="mt-5 space-y-4">
