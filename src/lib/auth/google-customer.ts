@@ -10,7 +10,10 @@ export function googleReturnPath(raw: string | null): string {
   try {
     const url = new URL(raw, 'https://aurotap.in');
     if (url.origin !== 'https://aurotap.in') return '/';
-    if (url.pathname === '/customer/home') return '/';
+    // Routine sign-in from Account or the dashboard returns to the public hero.
+    // Explicit booking, referral, order and other customer deep links stay resumable.
+    const path = url.pathname.replace(/\/+$/, '') || '/';
+    if (path === '/customer/home' || path === '/customer/account') return '/';
     return url.pathname === '/book' || url.pathname === '/' || url.pathname.startsWith('/customer/') ? url.pathname + url.search + url.hash : '/';
   } catch { return '/'; }
 }

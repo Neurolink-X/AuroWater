@@ -15,6 +15,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
 import { useAuth } from '@/hooks/useAuth';
+import BottomNav from '@/components/customer/BottomNav';
 import {
   customerSubscriptionUpdate,
   customerSubscriptionsList,
@@ -316,14 +317,14 @@ export default function CustomerSubscriptionsPage() {
     ).length;
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top,#eaf8ff_0%,#f8fbff_42%,#ffffff_100%)] px-4 pb-28 pt-6 text-slate-900 sm:pt-10">
+    <main className="min-h-screen bg-[radial-gradient(circle_at_top,#eaf8ff_0%,#f8fbff_42%,#ffffff_100%)] px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 text-slate-900 sm:pt-10">
       <div className="mx-auto max-w-4xl">
         <nav
           aria-label="Breadcrumb"
           className="flex items-center gap-2 text-sm font-semibold text-slate-500"
         >
           <Link
-            href="/customer/home"
+            href="/"
             className="hover:text-cyan-700"
           >
             Home
@@ -707,6 +708,7 @@ export default function CustomerSubscriptionsPage() {
           </div>
         </section>
       </div>
+      <BottomNav />
     </main>
   );
 }

@@ -294,15 +294,15 @@ function FooterInstallApp() {
       ? 'In Chrome, open the three-dot menu, then Install app or Add to Home screen.'
       : 'In a supported browser, use the address-bar install icon or browser menu. If unavailable, continue using the website.';
   return (
-    <div className="mt-4 max-w-xs min-w-0">
+    <div className="mt-4 w-full max-w-xs min-w-0">
       <button type="button" aria-label="Install AuroTap web app" aria-expanded={showHelp}
         onClick={async () => { const result = await triggerInstall(); setShowHelp(result === 'manual'); }}
-        className={`inline-flex min-h-12 max-w-full items-center gap-3 rounded-xl border border-white/25 bg-white/[0.06] px-3 py-2 text-left text-white hover:bg-white/10 ${FOCUS}`}>
+        className={`flex min-h-12 max-w-full w-full items-center gap-3 rounded-xl border border-sky-200 bg-[#EAF4FA] px-3 py-3 text-left text-[#102A43] shadow-sm transition-colors hover:bg-white ${FOCUS}`}>
         <svg width="25" height="28" viewBox="0 0 24 26" className="shrink-0" aria-hidden="true" focusable="false">
           <path fill="#34A853" d="M2 1 14 13 2 25Z"/><path fill="#4285F4" d="M2 1 17 9 14 13Z"/>
           <path fill="#FBBC05" d="M17 9 23 13 17 17 14 13Z"/><path fill="#EA4335" d="M2 25 14 13 17 17Z"/>
         </svg>
-        <span className="min-w-0"><span className="block text-sm font-bold">Install app</span><span className="block text-xs text-slate-300">AuroTap web app · via browser</span></span>
+        <span className="min-w-0 flex-1"><span className="block text-base font-black leading-tight">Install AuroTap</span><span className="mt-1 block text-xs leading-snug text-slate-600">AuroTap web app · via browser</span></span><span aria-hidden="true" className="shrink-0 text-xl font-semibold text-[#214E73]">↓</span>
       </button>
       {showHelp && <div role="status" className="mt-2 rounded-lg border border-white/10 p-3 text-xs leading-5 text-slate-200"><p>{steps}</p><button type="button" onClick={()=>setShowHelp(false)} className={`mt-1 min-h-8 font-semibold text-sky-300 ${FOCUS}`}>Got it</button></div>}
     </div>
@@ -343,8 +343,8 @@ export default function Footer() {
             {/* Brand */}
             <div className="col-span-2 min-w-0 lg:col-span-1">
               <Link href="/" aria-label="AuroTap home" className={`inline-flex items-center gap-2.5 rounded-lg ${FOCUS}`}>
-                <Image src="/aurotap-mark.svg" width={36} height={36} alt="" className="size-9 shrink-0 rounded-xl bg-white/10 p-0.5" />
-                <span className="text-xl font-extrabold tracking-tight text-white">AuroTap</span>
+                <Image src="/brand/aurotap-v5-mark.svg" width={36} height={36} alt="" className="size-9 shrink-0 rounded-xl" unoptimized />
+                <Image src="/brand/aurotap-v5-wordmark-light.svg" width={110} height={25} alt="" className="h-auto w-[110px] max-w-full" unoptimized />
               </Link>
               <p className="mt-3 max-w-xs text-sm leading-6 text-slate-300">
                 Water delivered. Water problems solved. Order water and book trusted home water services in supported areas.

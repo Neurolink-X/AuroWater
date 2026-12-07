@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 
 import BottomNav from '@/components/customer/BottomNav';
-import { clearSession, getInitials, useAuth } from '@/hooks/useAuth';
+import { clearSession, getInitials, getSessionFromStorage, useAuth } from '@/hooks/useAuth';
 import { getToken } from '@/lib/api-client';
 import { useLang, setLang, type TKey, type Lang } from '@/lib/i18n';
 
@@ -35,7 +35,8 @@ const PHONE = '+919889305803';
 const wa = (text: string) => `https://wa.me/919889305803?text=${encodeURIComponent(text)}`;
 const CITIES = ['Kanpur', 'Gorakhpur', 'Lucknow', 'Varanasi', 'Prayagraj', 'Agra', 'Meerut', 'Bareilly', 'Aligarh', 'Mathura', 'Delhi', 'Noida', 'Ghaziabad'];
 const NAME_MAX = 80;
-const CACHE_KEY = 'aurotap-account-v1';
+const CACHE_KEY = 'aurotap-account-v2';
+const CACHE_TTL = 5 * 60_000;
 const STALE_MS = 30_000;
 
 /* ───────────────────── Resilient networking layer ─────────────────── */
@@ -85,11 +86,29 @@ async function api<T>(path: string, init: RequestInit = {}, token: string, retri
   throw lastError instanceof Error ? lastError : new Error('Network error');
 }
 
-const readCache = (): { profile: Profile | null; stats: Stats | null } | null => {
-  try { return JSON.parse(sessionStorage.getItem(CACHE_KEY) ?? 'null'); } catch { return null; }
+type AccountSnapshot = { profile: Profile | null; stats: Stats | null };
+function clearAccountCache() {
+  try { sessionStorage.removeItem(CACHE_KEY); sessionStorage.removeItem('aurotap-account-v1'); } catch { /* storage unavailable */ }
+}
+function sameCustomer(userId: string | undefined) {
+  const session = getSessionFromStorage();
+  return Boolean(userId && session?.loggedIn && session.role === 'customer' && session.userId === userId);
+}
+const readCache = (userId: string | undefined): AccountSnapshot | null => {
+  try {
+    sessionStorage.removeItem('aurotap-account-v1');
+    const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) ?? 'null');
+    const age = Date.now() - Number(cached?.savedAt);
+    if (!sameCustomer(userId) || cached?.owner !== userId || cached?.profile?.id !== userId || !Number.isFinite(age) || age < 0 || age > CACHE_TTL) {
+      sessionStorage.removeItem(CACHE_KEY);
+      return null;
+    }
+    return { profile: cached.profile, stats: cached.stats ?? null };
+  } catch { return null; }
 };
-const writeCache = (v: { profile: Profile | null; stats: Stats | null }) => {
-  try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(v)); } catch { /* ignore */ }
+const writeCache = (userId: string | undefined, v: AccountSnapshot) => {
+  if (!sameCustomer(userId) || v.profile?.id !== userId) return;
+  try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ...v, owner: userId, savedAt: Date.now() })); } catch { /* ignore */ }
 };
 
 /* ───────────────────────────── Helpers ──────────────────────────── */
@@ -208,10 +227,17 @@ function Ring({ pct, loading }: { pct: number; loading: boolean }) {
 /* ─────────────────────────────── Page ───────────────────────────── */
 
 export default function CustomerAccountPage() {
+  const auth = useAuth();
+  // Remount form, stats and in-flight state when the signed-in identity changes.
+  return <CustomerAccountContent key={auth.session?.userId ?? (auth.session?.email || 'guest')} auth={auth}/>;
+}
+
+function CustomerAccountContent({ auth }: { auth: ReturnType<typeof useAuth> }) {
   const router = useRouter();
   const pathname = usePathname() ?? '/customer/account';
   const { t, lang } = useLang();
-  const { hydrated, isLoggedIn, isCustomer, session, updateSession, logout } = useAuth();
+  const { hydrated, isLoggedIn, isCustomer, session, updateSession, logout } = auth;
+  const userId = session?.userId;
 
   const [profile, setProfile] = useState<Profile | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
@@ -289,19 +315,22 @@ export default function CustomerAccountPage() {
         api<Profile>('/api/customer/profile', {}, token),
         api<Stats>('/api/customer/stats', {}, token),
       ]);
+      if (userId && !sameCustomer(userId)) return;
       if ([p, s].some((r) => r.status === 'rejected' && r.reason instanceof AuthError)) throw new AuthError('Session expired');
 
       const nextProfile = p.status === 'fulfilled' ? p.value : null;
       const nextStats = s.status === 'fulfilled' ? s.value : null;
       if (!nextProfile && !profile) throw p.status === 'rejected' ? p.reason : new Error('Could not load your profile.');
 
+      if (nextProfile && userId && nextProfile.id !== userId) throw new AuthError('Account identity changed');
       if (nextProfile) applyProfile(nextProfile);
       if (nextStats) setStats(nextStats);
       setPartial(!nextStats);
-      if (nextProfile && nextStats) writeCache({ profile: nextProfile, stats: nextStats });
+      if (nextProfile && nextStats) writeCache(userId, { profile: nextProfile, stats: nextStats });
       lastLoad.current = Date.now();
     } catch (e) {
-      if (e instanceof AuthError) { clearSession(); router.replace(loginUrl); return; }
+      if (userId && !sameCustomer(userId)) return;
+      if (e instanceof AuthError) { clearAccountCache(); clearSession(); router.replace(loginUrl); return; }
       // Keep showing cached/previous data; only surface a hard error if we have nothing.
       if (!profile) setError(e instanceof Error ? e.message : 'Could not load your account.');
       else say('info', t('partial'));
@@ -309,19 +338,19 @@ export default function CustomerAccountPage() {
       inflight.current = false;
       setLoading(false);
     }
-  }, [ready, profile, applyProfile, router, loginUrl, say, t]);
+  }, [ready, userId, profile, applyProfile, router, loginUrl, say, t]);
 
   // Stale-while-revalidate: paint cached data instantly, refresh in the background.
   useEffect(() => {
     if (!ready) return;
     const frame = window.requestAnimationFrame(() => {
-      const cached = readCache();
+      const cached = readCache(userId);
       if (cached?.profile) { applyProfile(cached.profile); setStats(cached.stats); setLoading(false); }
       void load(Boolean(cached?.profile));
     });
     return () => window.cancelAnimationFrame(frame);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready]);
+  }, [ready, userId]);
 
   // Auto-heal: refetch when the tab regains focus or the network returns.
   useEffect(() => {
@@ -417,16 +446,19 @@ export default function CustomerAccountPage() {
       }
       const saved = await api<Profile>('/api/customer/profile', { method: 'PUT', body: JSON.stringify(body) }, token, 1);
       const next: Profile = saved?.id ? saved : ({ ...prev, ...body, phone: body.phone ?? prev?.phone ?? null } as unknown as Profile);
+      if (userId && !sameCustomer(userId)) return;
+      if (userId && next.id !== userId) throw new AuthError('Account identity changed');
       dirtyRef.current = false;
       applyProfile(next, true);
       if (next.phone) setNeedsPhone(false);
       updateSession({ name: next.full_name ?? session?.name ?? '', phone: next.phone ?? '' });
-      writeCache({ profile: next, stats });
+      writeCache(userId, { profile: next, stats });
       setErrors({});
       say('success', t('saved'));
       window.dispatchEvent(new CustomEvent('aurotap-profile-saved'));
     } catch (e) {
-      if (e instanceof AuthError) { clearSession(); router.replace(loginUrl); return; }
+      if (userId && !sameCustomer(userId)) return;
+      if (e instanceof AuthError) { clearAccountCache(); clearSession(); router.replace(loginUrl); return; }
       say('error', e instanceof Error && e.message ? e.message : t('saveFail'));
     } finally {
       setSaving(false);
@@ -476,20 +508,11 @@ export default function CustomerAccountPage() {
 
   return (
     <>
-      {/* Top bar */}
-      <div className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
-        <nav aria-label="Account" className="mx-auto flex min-h-14 max-w-6xl items-center gap-1 px-3 sm:px-6">
-          <Link href="/customer/account" className="mr-auto text-base font-black tracking-tight text-slate-900">Auro<span className="text-sky-600">Tap</span></Link>
-          {([['/', 'home'], ['/customer/home', 'dashboard'], ['/customer/history', 'orders']] as const).map(([href, key]) => (
-            <Link key={href} href={href} className={`inline-flex min-h-10 items-center rounded-xl px-3 text-sm font-bold text-slate-600 hover:bg-slate-50 ${focusRing}`}>{t(key)}</Link>
-          ))}
-          <span aria-current="page" className="inline-flex min-h-10 items-center rounded-xl bg-sky-50 px-3 text-sm font-bold text-sky-800">{t('account')}</span>
-        </nav>
-        {!online && <p className="bg-amber-100 px-4 py-1.5 text-center text-xs font-bold text-amber-900" role="status">{t('offline')}</p>}
-      </div>
+      {/* The shared bottom bar handles navigation; retain the offline status. */}
+      {!online && <p className="sticky top-0 z-40 bg-amber-100 px-4 py-1.5 text-center text-xs font-bold text-amber-900" role="status">{t('offline')}</p>}
 
       <main className={`min-h-[100dvh] bg-gradient-to-b from-sky-50 to-white ${hasChanges ? 'pb-[calc(11rem+env(safe-area-inset-bottom))]' : 'pb-[calc(6rem+env(safe-area-inset-bottom))]'}`}>
-        <div className="mx-auto max-w-6xl px-3 pt-4 sm:px-6 sm:pt-6">
+        <div className="mx-auto max-w-6xl px-3 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 sm:pt-6">
           {/* Hero: identity first, one accent */}
           <header className="rounded-3xl bg-[#0b2a4a] p-5 text-white sm:p-7">
             <div className="flex flex-col gap-5 md:flex-row md:items-center">
@@ -634,6 +657,7 @@ export default function CustomerAccountPage() {
                   <Row href="/customer/history" icon="📋" title={t('history')} />
                   <Row href="/customer/addresses" icon="📍" title={t('addresses')} />
                   <Row href="/customer/home" icon="📊" title={t('dashboard')} />
+                  <Row href="/customer/referrals" icon="🎁" title={lang === 'hi' ? 'दोस्तों को आमंत्रित करें' : 'Invite friends & rewards'} />
                 </Card>
               </section>
 
@@ -682,7 +706,7 @@ export default function CustomerAccountPage() {
             <p className="mt-2 text-center text-sm text-slate-500">{t('signOutBody')}</p>
             <div className="mt-6 grid grid-cols-2 gap-3">
               <button autoFocus type="button" onClick={() => setSignOutOpen(false)} className="min-h-11 rounded-xl border border-slate-200 text-sm font-black text-slate-700">{t('cancel')}</button>
-              <button type="button" onClick={() => { setSignOutOpen(false); logout({ redirectTo: '/' }); }} className="min-h-11 rounded-xl bg-rose-600 text-sm font-black text-white">{t('signOut')}</button>
+              <button type="button" onClick={() => { setSignOutOpen(false); clearAccountCache(); logout({ redirectTo: '/' }); }} className="min-h-11 rounded-xl bg-rose-600 text-sm font-black text-white">{t('signOut')}</button>
             </div>
           </div>
         </div>

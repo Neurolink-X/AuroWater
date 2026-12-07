@@ -55,7 +55,7 @@ const ORDER_LABEL: Record<string, string> = {
   IN_PROGRESS: 'On the way',
 };
 
-const WHATSAPP_HREF = 'https://wa.me/919889305803?text=Hi%20AuroWater%2C%20I%20need%20help';
+const WHATSAPP_HREF = 'https://wa.me/919889305803?text=Hi%20AuroTap%2C%20I%20need%20help';
 
 /* ───────────── Small helpers ───────────── */
 
@@ -297,18 +297,18 @@ function InstallSheet({
       ? [
           { icon: <ShareIcon />, title: 'Tap the Share button', body: 'It is in the bottom bar of Safari (or next to the address bar on iPad).' },
           { icon: <PlusSquareIcon />, title: 'Choose “Add to Home Screen”', body: 'Scroll down in the share sheet if you do not see it.' },
-          { icon: <DownloadIcon className="h-5 w-5" />, title: 'Tap “Add”', body: 'AuroWater now opens from your home screen like any other app.' },
+          { icon: <DownloadIcon className="h-5 w-5" />, title: 'Tap “Add”', body: 'AuroTap now opens from your home screen like any other app.' },
         ]
       : platform === 'android'
         ? [
             { icon: <DotsIcon />, title: 'Open the browser menu', body: 'Tap the three dots at the top right of Chrome.' },
-            { icon: <DownloadIcon className="h-5 w-5" />, title: 'Tap “Install Aurotap”', body: 'Some phones label it “Add to Home screen”.' },
-            { icon: <PlusSquareIcon />, title: 'Confirm', body: 'AuroWater appears on your home screen and app drawer.' },
+            { icon: <DownloadIcon className="h-5 w-5" />, title: 'Tap “Install AuroTap”', body: 'Some phones label it “Add to Home screen”.' },
+            { icon: <PlusSquareIcon />, title: 'Confirm', body: 'AuroTap appears on your home screen and app drawer.' },
           ]
         : [
             { icon: <DownloadIcon className="h-5 w-5" />, title: 'Look at the address bar', body: 'Click the install icon at the right end of the address bar.' },
-            { icon: <DotsIcon />, title: 'Or open the browser menu', body: 'Choose “Install AuroWater” (Chrome, Edge) from the menu.' },
-            { icon: <PlusSquareIcon />, title: 'Click Install', body: 'AuroWater opens in its own window and pins to your taskbar.' },
+            { icon: <DotsIcon />, title: 'Or open the browser menu', body: 'Choose “Install AuroTap” (Chrome, Edge) from the menu.' },
+            { icon: <PlusSquareIcon />, title: 'Click Install', body: 'AuroTap opens in its own window and pins to your taskbar.' },
           ];
 
   return (
@@ -324,11 +324,11 @@ function InstallSheet({
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/15 sm:hidden" aria-hidden="true" />
         <div className="flex items-start gap-3">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-visible">
-            <Image src="/aurotap-mark.svg" alt="" width={40} height={40} className="h-10 w-10 object-contain drop-shadow-[0_4px_12px_rgba(56,189,248,0.25)]" unoptimized />
+            <Image src="/brand/aurotap-v5-mark.svg" alt="" width={40} height={40} className="h-10 w-10 object-contain" unoptimized />
           </span>
           <div className="min-w-0 flex-1">
             <h2 id="install-sheet-title" className="text-base font-bold text-white">
-              Install AuroWater
+              Install AuroTap
             </h2>
             <p className="text-sm text-neutral-400">Faster booking, live order tracking and one-tap access.</p>
           </div>
@@ -553,20 +553,20 @@ export default function Header() {
         />
 
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
-          <Link href="/" className="group flex shrink-0 items-center gap-2.5" aria-label="AuroWater home">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-lg shadow-cyan-500/20 transition-transform duration-200 group-hover:scale-105">
+          <Link href="/" className="group flex shrink-0 items-center gap-2.5" aria-label="AuroTap home">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl">
               <Image
-                src="/aurotap-mark.svg"
+                src="/brand/aurotap-v5-mark.svg"
                 alt=""
                 width={36}
                 height={36}
-                className="h-full w-full object-contain drop-shadow-[0_3px_8px_rgba(56,189,248,0.25)]"
+                className="h-full w-full object-contain"
                 priority
                 unoptimized
               />
             </span>
-            <span className="hidden whitespace-nowrap text-lg font-bold tracking-tight text-white min-[400px]:block">
-              Auro<span className="text-cyan-400">Water</span>
+            <span className="hidden shrink-0 min-[320px]:block">
+              <Image src="/brand/aurotap-v5-wordmark-light.svg" alt="" width={88} height={20} className="h-auto w-[76px] sm:w-[88px]" unoptimized />
             </span>
           </Link>
 
@@ -707,12 +707,12 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => void onInstallClick()}
-                aria-label="Install AuroWater app"
-                title="Install AuroWater app"
+                aria-label="Install AuroTap app"
+                title="Install AuroTap app"
                 className="hidden h-10 shrink-0 items-center gap-2 rounded-xl border border-cyan-400/25 bg-cyan-400/10 px-3 text-sm font-semibold text-cyan-200 transition-colors hover:border-cyan-400/50 hover:bg-cyan-400/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 sm:flex"
               >
                 <DownloadIcon className="h-4 w-4" />
-                <span className="hidden xl:inline">Install Aurotap</span>
+                <span className="hidden xl:inline">Install AuroTap</span>
               </button>
             ) : null}
 
@@ -785,7 +785,7 @@ export default function Header() {
                         onClick={() => void onInstallClick()}
                         className={`${menuItem} w-full text-left`}
                       >
-                        Install Aurotap
+                        Install AuroTap
                       </button>
                     ) : null}
                     <div className="my-1 h-px bg-white/5" />
@@ -865,11 +865,9 @@ export default function Header() {
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-white/5 px-4">
           <span className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center overflow-visible">
-              <Image src="/aurotap-mark.svg" alt="" width={32} height={32} className="h-full w-full object-contain drop-shadow-[0_3px_8px_rgba(56,189,248,0.25)]" unoptimized />
+              <Image src="/brand/aurotap-v5-mark.svg" alt="" width={32} height={32} className="h-full w-full object-contain" unoptimized />
             </span>
-            <span className="text-base font-bold tracking-tight text-white">
-              Auro<span className="text-cyan-400">Water</span>
-            </span>
+            <Image src="/brand/aurotap-v5-wordmark-light.svg" alt="AuroTap" width={96} height={22} className="h-auto w-24 shrink-0" unoptimized />
           </span>
           <button
             ref={drawerCloseRef}
@@ -932,7 +930,7 @@ export default function Header() {
                 <PhoneIcon />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-white">Get the AuroWater app</span>
+                <span className="block text-sm font-bold text-white">Get the AuroTap app</span>
                 <span className="block text-xs text-neutral-400">Faster booking and live tracking</span>
               </span>
               <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 px-3 py-1.5 text-xs font-semibold text-white">
@@ -1124,7 +1122,7 @@ export default function Header() {
 // //   IN_PROGRESS: 'On the way',
 // // };
 
-// // const WHATSAPP_HREF = 'https://wa.me/919889305803?text=Hi%20AuroWater%2C%20I%20need%20help';
+// // const WHATSAPP_HREF = 'https://wa.me/919889305803?text=Hi%20AuroTap%2C%20I%20need%20help';
 
 // // const CITY_KEY = 'aw_city';
 // // const DEFAULT_CITY = 'Kanpur';
@@ -1460,21 +1458,21 @@ export default function Header() {
 
 // //       <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-3 sm:px-6">
         
-// //  <Link href="/" className="group flex shrink-0 items-center gap-2.5" aria-label="AuroWater home">
+// //  <Link href="/" className="group flex shrink-0 items-center gap-2.5" aria-label="AuroTap home">
 // //   <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-lg shadow-cyan-500/20 transition-transform duration-200 group-hover:scale-105">
 // //     <Image
-// //       src="/aurotap-mark.svg"
+// //       src="/brand/aurotap-v5-mark.svg"
 // //       alt=""
 // //       width={36}
 // //       height={36}
-// //       className="h-full w-full object-contain drop-shadow-[0_3px_8px_rgba(56,189,248,0.25)]"
+// //       className="h-full w-full object-contain"
 // //       priority
 // //       unoptimized
 // //     />
 // //   </span>
 
 // //     <span className="hidden whitespace-nowrap text-lg font-bold tracking-tight text-white sm:block">
-// //       Auro<span className="text-cyan-400">Water</span>
+// //       Auro<span className="text-cyan-400">Tap</span>
 // //     </span>
 // //   </Link>
 

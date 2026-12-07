@@ -10,3 +10,14 @@ test('auth and booking retain installed identity and no launch overlay on route 
  assert.doesNotMatch(layout.split('\n').filter(s=>!s.trim().startsWith('//')).join('\n'),/id="app-splash"|<SplashController/);
  assert.match(readFileSync('src/app/loading.tsx','utf8'),/role="status"/);
 });
+
+test('public header uses one current brand across mobile and native install help',()=>{
+ const header=readFileSync('src/components/layout/Header.tsx','utf8').split('\n').filter(line=>!line.trimStart().startsWith('//')).join('\n');
+ assert.doesNotMatch(header,/AuroWater|Aurotap/);
+ assert.match(header,/aria-label="AuroTap home"/);
+ assert.match(header,/min-\[320px\]:block/);
+ assert.match(header,/\/brand\/aurotap-v5-wordmark-light\.svg/);
+ assert.match(header,/Install AuroTap app/);
+ const history=readFileSync('src/app/customer/history/page.tsx','utf8');
+ assert.match(history,/href="\/"\s+className="inline-flex min-h-9[^"]*"\s*>\s*← Home/);
+});

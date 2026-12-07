@@ -1,11 +1,20 @@
 export const LAUNCH_NAME = 'AuroTap.in';
+export const APP_NAME = 'AuroTap';
+// Legacy launch routes retain their immutable light background.
 export const LAUNCH_BACKGROUND = '#F8FAFC';
+export const NATIVE_LAUNCH_BACKGROUND = '#0754B8';
+export const BRAND_AQUA = '#13C9C5';
+export const BRAND_MARK_PATH = 'M18 86Q12 86 15 79L43 22Q47 14 54 14Q62 14 66 23L89 69Q92 75 85 75Q76 76 70 68L54 36L31 82Q29 86 24 86Z';
+export const BRAND_DROP_PATH = 'M54 43C50 50 46 54 46 59A8 8 0 0 0 62 59C62 54 58 50 54 43Z';
+export const BRAND_WAVE_PATH = 'M31 78C49 62 62 82 90 70C82 93 64 92 50 84C42 80 36 79 31 78Z';
+export const BRAND_WORDMARK_PATH = 'M1 43 17 6H28L38 43H27L25 34H15L11 43ZM18 26H23L21 16ZM39 32.1V15H48V28.1Q48 37 52.2 37Q58.2 37 58.2 28.8V15H67.15V43H58.2V39Q54 44 48.9 44Q39 44 39 32.1ZM96.5 22.6Q84.7 17 84.7 30.1V43H75.75V15H84.7V19.6Q89 12.5 96.5 14.5ZM114.3 20.7Q108.2 20.7 108.2 29Q108.2 37.3 114.3 37.3Q120.4 37.3 120.4 29Q120.4 20.7 114.3 20.7ZM114.3 14.3Q129.7 14.3 129.7 29Q129.7 43.7 114.3 43.7Q98.9 43.7 98.9 29Q98.9 14.3 114.3 14.3ZM132.1 5.7H166.5V13H154.2V43H144.5V13H132.1ZM183.7 30.4Q178 30.4 178 34.2Q178 37.8 182.3 37.8Q188.3 37.8 188.3 30.4ZM197.3 27V43H188.3V39Q184.5 44 178.8 44Q169 44 169 34.6Q169 25 183 25H188.3Q188.3 20.3 181.4 20.3Q175 20.3 171.5 22.6V15.75Q183 12.6 191 16Q197.3 18.7 197.3 27ZM214.6 39V53.7H205.65V15H214.6V19Q218 14.3 223.9 14.3Q235.7 14.3 235.7 29Q235.7 43.7 223.9 43.7Q218 43.7 214.6 39ZM220.55 20.8Q214.6 20.8 214.6 29Q214.6 37.2 220.55 37.2Q226.45 37.2 226.45 29Q226.45 20.8 220.55 20.8Z';
+export const BRAND_DOMAIN_SUFFIX_PATH = 'M243.2 33.3H252.2V43H243.2ZM261.75 15H270.7V43H261.75ZM261.75 4.1H270.7V11.4H261.75ZM307.45 26V43H298.45V29Q298.45 21.1 294.25 21.1Q288.25 21.1 288.25 29.2V43H279.3V15H288.25V19.1Q292.5 14.3 297.6 14.3Q307.45 14.3 307.45 26Z';
 export const LAUNCH_ICONS = ([192,512] as const).flatMap(size => ([false,true] as const).map(maskable => ({
-  src: `/icons/launch-v2/${maskable?'maskable':'icon'}-${size}.png`, sizes: `${size}x${size}`, type:'image/png', purpose: maskable ? 'maskable' as const : 'any' as const,
+  src: `/icons/launch-v5/${maskable?'maskable':'icon'}-${size}.png`, sizes: `${size}x${size}`, type:'image/png', purpose: maskable ? 'maskable' as const : 'any' as const,
 })));
 const IOS_DEVICES = [[440,956,3],[430,932,3],[420,912,3],[402,874,3],[393,852,3],[390,844,3],[414,896,2],[375,667,2],[834,1194,2],[820,1180,2]] as const;
 export const APPLE_STARTUP_IMAGES = IOS_DEVICES.map(([w,h,r]) => ({
-  url: `/icons/launch-v2/startup-${w*r}x${h*r}.png`,
+  url: `/icons/launch-v5/startup-${w*r}x${h*r}.png`,
   media: `(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${r}) and (orientation: portrait)`,
 }));
 export const LAUNCH_ASSETS = [...LAUNCH_ICONS.map(i=>i.src),...APPLE_STARTUP_IMAGES.map(i=>i.url)].map(url=>url.split('/').at(-1)!);

@@ -2,162 +2,84 @@
 
 import type React from 'react';
 import { useRef, useState, useEffect } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import Link, { useLinkStatus } from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { getSessionFromStorage } from '@/hooks/useAuth';
+import { Home, LayoutGrid, CalendarPlus, ClipboardList, UserRound } from 'lucide-react';
 
-type NavItem = {
-  key: 'home' | 'order' | 'track' | 'account';
-  label: string;
-  href: string;
-  icon: (active: boolean) => React.ReactElement;
-  isActive: (pathname: string) => boolean;
-  badge?: boolean;
-};
-
-const on = '#0284C7';
-const off = '#94A3B8';
-
-function IconHome({ active }: { active: boolean }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M3 10.5L12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1v-10.5z"
-        stroke={active ? on : off}
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
+type NavKey = 'home' | 'services' | 'order' | 'track' | 'account';
+const warmedPublicRoutes = new Map<string, number>();
+function warmPublicRoute(href: string, pathname: string | null, prefetch: (href: string) => void) {
+  if (href === pathname) return;
+  const publicRoute = ['/', '/services', '/book'].includes(href);
+  const customerRoute = ['/customer/history', '/customer/account'].includes(href);
+  if (!publicRoute) {
+    if (!customerRoute) return;
+    // Intent-only warming of authenticated route shells, never account API data.
+    const session = getSessionFromStorage();
+    if (!session?.loggedIn || session.role !== 'customer' || !session.userId) return;
+  }
+  const now = Date.now();
+  if (now - (warmedPublicRoutes.get(href) ?? 0) < 30_000) return;
+  if (typeof navigator !== 'undefined' && (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection?.saveData) return;
+  warmedPublicRoutes.set(href, now);
+  try { prefetch(href); } catch { /* native Link still works */ }
+}
+function QuickNavLabel({ label }: { label: string }) {
+  const { pending } = useLinkStatus();
+  return <span aria-live="polite" className={pending ? 'max-w-full break-words text-blue-700' : 'max-w-full break-words'}>{pending ? 'Opening…' : label}</span>;
 }
 
-function IconPlus({ active }: { active: boolean }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" stroke={active ? on : off} strokeWidth="2" />
-      <path d="M12 8v8M8 12h8" stroke={active ? on : off} strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function IconList({ active }: { active: boolean }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M8 6h12M8 12h12M8 18h12" stroke={active ? on : off} strokeWidth="2" strokeLinecap="round" />
-      <circle cx="4" cy="6" r="1.2" fill={active ? on : off} />
-      <circle cx="4" cy="12" r="1.2" fill={active ? on : off} />
-      <circle cx="4" cy="18" r="1.2" fill={active ? on : off} />
-    </svg>
-  );
-}
-
-function IconUser({ active }: { active: boolean }) {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M20 21a8 8 0 0 0-16 0" stroke={active ? on : off} strokeWidth="2" strokeLinecap="round" />
-      <circle cx="12" cy="8" r="4" stroke={active ? on : off} strokeWidth="2" />
-    </svg>
-  );
-}
-
-/**
- * Mobile: full-width bar pinned to the bottom (safe-area aware).
- * Desktop (md+): floating centered pill so it never looks like a stretched phone bar.
+/** Public and private customers share the same Home/Services/Book/Orders/Account map.
+ * Public desktop keeps its full header; private desktop keeps its existing floating bar.
+ * Booking has its own controls; role dashboards never mount the public bar.
  */
-export default function BottomNav({ activeOrderId }: { activeOrderId?: string | null } = {}) {
+export default function BottomNav({ activeOrderId, publicMode = false }: { activeOrderId?: string | null; publicMode?: boolean } = {}) {
   const pathname = usePathname() ?? '';
-  const [pending, setPending] = useState<{ key: NavItem['key']; origin: string } | null>(null);
+  const router = useRouter();
+  const [pending, setPending] = useState<{ key: NavKey; origin: string } | null>(null);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   useEffect(() => () => {
     if (resetTimer.current) clearTimeout(resetTimer.current);
   }, []);
-
-  const onNavigate = (event: React.MouseEvent<HTMLAnchorElement>, key: NavItem['key'], active: boolean) => {
+  const onNavigate = (event: React.MouseEvent<HTMLAnchorElement>, key: NavKey, active: boolean) => {
     if (active || event.defaultPrevented || event.button !== 0 || event.metaKey ||
         event.ctrlKey || event.shiftKey || event.altKey) return;
     setPending({ key, origin: pathname });
     if (resetTimer.current) clearTimeout(resetTimer.current);
     resetTimer.current = setTimeout(() => setPending(null), 8000);
   };
-
-  const items: NavItem[] = [
-    {
-      key: 'home',
-      label: 'Home',
-      href: '/customer/home',
-      icon: (a) => <IconHome active={a} />,
-      isActive: (p) => p === '/customer/home',
-    },
-    {
-      key: 'order',
-      label: 'Book',
-      href: '/book',
-      icon: (a) => <IconPlus active={a} />,
-      isActive: (p) => p.startsWith('/book'),
-    },
-    {
-      key: 'track',
-      label: activeOrderId ? 'Track' : 'Orders',
-      href: activeOrderId ? `/customer/track/${activeOrderId}` : '/customer/history',
-      icon: (a) => <IconList active={a} />,
-      isActive: (p) => p.startsWith('/customer/track') || p.startsWith('/customer/history'),
-      badge: Boolean(activeOrderId),
-    },
-    {
-      key: 'account',
-      label: 'Account',
-      href: '/customer/account',
-      icon: (a) => <IconUser active={a} />,
-      isActive: (p) => p.startsWith('/customer/account'),
-    },
+  // Restore the direct tracking shortcut for a known active order, keeping the shared five-tab layout.
+  const trackingHref = !publicMode && activeOrderId ? `/customer/track/${encodeURIComponent(activeOrderId)}` : null;
+  const ordersActive = pathname.startsWith('/customer/track/') || pathname === '/customer/history';
+  const items = [
+    {key:'home' as const,href:'/',label:'Home',Icon:Home,active:pathname==='/'},
+    {key:'services' as const,href:'/services',label:'Services',Icon:LayoutGrid,active:pathname==='/services'||pathname.startsWith('/services/')},
+    {key:'order' as const,href:'/book',label:'Book',Icon:CalendarPlus,active:pathname==='/book'},
+    {key:'track' as const,href:trackingHref ?? '/customer/history',label:trackingHref ? 'Track' : 'Orders',Icon:ClipboardList,active:ordersActive,badge:Boolean(activeOrderId)},
+    {key:'account' as const,href:'/customer/account',label:'Account',Icon:UserRound,active:pathname.startsWith('/customer/')&&!ordersActive},
   ];
-
   return (
-    <nav
-      aria-label="Customer navigation"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur md:inset-x-auto md:bottom-4 md:left-1/2 md:w-[440px] md:-translate-x-1/2 md:rounded-2xl md:border md:shadow-xl"
-      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
-    >
-      <div className="grid h-16 grid-cols-4">
-        {items.map((it) => {
-          const active = it.isActive(pathname);
-          const opening = !active && pending?.key === it.key && pending.origin === pathname;
-          return (
-            <Link
-              key={it.key}
-              href={it.href}
-              aria-current={active ? 'page' : undefined}
-              aria-busy={opening}
-              onClick={(event) => onNavigate(event, it.key, active)}
-              className="relative flex flex-col items-center justify-center gap-1 rounded-xl transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-            >
-              <span className="relative">
-                {opening ? <span className="block h-5 w-5 animate-spin rounded-full border-2 border-sky-700 border-t-transparent motion-reduce:animate-none" aria-hidden="true" /> : it.icon(active)}
-                {it.badge ? (
-                  <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500" />
-                ) : null}
-              </span>
-              <span className="text-[11px] font-semibold" style={{ color: active ? on : off }}>
-                {opening ? 'Opening…' : it.label}
-              </span>
-              {active ? <span className="absolute top-0 h-[3px] w-8 rounded-b-full bg-sky-600" /> : null}
-            </Link>
-          );
-        })}
-      </div>
+    <nav aria-label={publicMode ? 'Quick navigation' : 'Customer navigation'}
+      className={`fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-200 bg-white pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] ${publicMode ? 'md:hidden' : 'md:inset-x-auto md:bottom-4 md:left-1/2 md:w-[min(480px,calc(100%_-_2rem))] md:-translate-x-1/2 md:rounded-2xl md:border md:shadow-xl'}`}>
+      {items.map(it => {
+        const {href,Icon,active}=it;
+        const opening = href !== pathname && pending?.key === it.key && pending.origin === pathname;
+        return <Link key={href} href={href} prefetch={false}
+          onPointerEnter={()=>warmPublicRoute(href,pathname,href=>router.prefetch(href))}
+          onFocus={()=>warmPublicRoute(href,pathname,href=>router.prefetch(href))}
+          onTouchStart={()=>warmPublicRoute(href,pathname,href=>router.prefetch(href))}
+          onClick={event=>onNavigate(event,it.key,href === pathname)}
+          aria-current={active?'page':undefined} aria-busy={opening}
+          className={`relative flex min-w-0 min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-center text-[11px] leading-tight font-semibold hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-700 active:bg-blue-50 ${active?'text-[#0754B8]':'text-slate-600'}`}>
+          <span className="relative">{opening ? <span className="block h-5 w-5 animate-spin rounded-full border-2 border-sky-700 border-t-transparent motion-reduce:animate-none" aria-hidden="true"/> : <Icon size={21} aria-hidden="true"/>}{it.badge && <span className="absolute -right-1 -top-0.5 size-2.5 rounded-full border-2 border-white bg-emerald-500" aria-label="Active order"/>}</span>
+          {opening ? <span aria-live="polite" className="max-w-full break-words text-blue-700">{opening ? 'Opening…' : it.label}</span> : <QuickNavLabel label={it.label}/>}
+          {active && <span aria-hidden="true" className="absolute top-0 h-[3px] w-8 rounded-b-full bg-sky-600"/>}
+        </Link>;
+      })}
     </nav>
   );
 }
-
-
-
-
-
-
-
-
-
-
 
 // 'use client';
 

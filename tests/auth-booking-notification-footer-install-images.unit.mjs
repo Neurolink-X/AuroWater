@@ -20,7 +20,9 @@ test('footer and header use one native install prompt with device-specific fallb
  assert.match(footer,/AuroTap web app · via browser/);
  assert.doesNotMatch(footer,/play\.google\.com\/store/);
  assert.match(footer,/Add to Home Screen/);
- assert.match(footer,/min-h-12 max-w-full/);
+ assert.match(footer,/min-h-12 max-w-full w-full/);
+ assert.match(footer,/bg-\[#EAF4FA\]/);
+ assert.match(footer,/Install AuroTap/);
  assert.match(header,/max-h-\[calc\(100dvh-1rem\)\].*overflow-y-auto/);
 });
 test('full transparent product art and high quality responsive service assets preserve lazy loading',()=>{

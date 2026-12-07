@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
+import BottomNav from '@/components/customer/BottomNav';
 import { getToken } from '@/lib/api-client';
 import { referralReturnPath } from '@/lib/referrals/invite-paths';
 
@@ -159,9 +160,9 @@ export default function CustomerReferralsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 sm:px-6">
+    <main className="min-h-screen bg-slate-50 px-4 pt-8 pb-[calc(7rem+env(safe-area-inset-bottom))] text-slate-900 sm:px-6">
       <div className="mx-auto max-w-4xl space-y-6">
-        <Link href="/customer/home" className="text-sm font-bold text-sky-700 hover:underline">← Back to dashboard</Link>
+        <Link href="/customer/account" className="text-sm font-bold text-sky-700 hover:underline">← Back to account</Link>
 
         <header className="overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-blue-950 to-sky-800 p-6 text-white shadow-xl sm:p-8">
           <p className="text-xs font-black uppercase tracking-[0.18em] text-sky-200">AuroTap Rewards</p>
@@ -236,6 +237,7 @@ export default function CustomerReferralsPage() {
 
         <p className="text-xs leading-5 text-slate-500">Referral rewards are personal, non-transferable and limited to one qualification per customer and physical address. AuroTap may void rewards linked to fraudulent, cancelled or refunded orders. Rewards are valid for standard one-time RO water-can orders only; chilled cans and subscriptions are excluded.</p>
       </div>
+      <BottomNav />
     </main>
   );
 }

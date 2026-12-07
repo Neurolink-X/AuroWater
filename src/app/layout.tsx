@@ -5,7 +5,7 @@ import './globals.css';
 import AuthPkceBridge from '@/components/auth/AuthPkceBridge';
 import RootChrome from '@/components/layout/RootChrome';
 import ScrollReveal from '@/components/ScrollReveal';
-import { APPLE_STARTUP_IMAGES, LAUNCH_NAME } from '@/lib/pwa/launch-assets';
+import { APPLE_STARTUP_IMAGES, APP_NAME as INSTALLED_APP_NAME } from '@/lib/pwa/launch-assets';
 import { LanguageProvider } from '@/lib/i18n/LanguageContext';
 import { getSiteUrl } from '@/lib/env';
 import { canIndexDeployment } from '@/lib/seo-policy';
@@ -163,16 +163,16 @@ export const metadata: Metadata = {
   /* ── Browser icons ──────────────────────────────────────────────────── */
 
   icons: {
-    icon: [{ url: '/favicon.svg', type: 'image/svg+xml', sizes: 'any' }],
-    shortcut: [{ url: '/favicon.svg' }],
+    icon: [{ url: '/brand/aurotap-v5-mark.svg', type: 'image/svg+xml', sizes: 'any' }],
+    shortcut: [{ url: '/brand/aurotap-v5-mark.svg' }],
     apple: [
       {
-        url: '/icons/launch-v2/icon-512.png',
+        url: '/icons/launch-v5/icon-512.png',
         type: 'image/png',
         sizes: '512x512',
       },
     ],
-    other: [{ rel: 'mask-icon', url: '/favicon.svg', color: '#2563EB' }],
+    other: [{ rel: 'mask-icon', url: '/brand/aurotap-v5-mark.svg', color: '#2563EB' }],
   },
 
   /* ── PWA ────────────────────────────────────────────────────────────── */
@@ -182,7 +182,7 @@ export const metadata: Metadata = {
 
   appleWebApp: {
     capable: true,
-    title: LAUNCH_NAME,
+    title: INSTALLED_APP_NAME,
     statusBarStyle: 'default',
     // Static startup artwork for supported iOS device sizes.
     startupImage: APPLE_STARTUP_IMAGES,
@@ -622,8 +622,8 @@ export default function RootLayout({
 //   /* ── Browser icons ──────────────────────────────────────────────────── */
 
 //   icons: {
-//     icon: [{ url: '/favicon.svg', type: 'image/svg+xml', sizes: 'any' }],
-//     shortcut: [{ url: '/favicon.svg' }],
+//     icon: [{ url: '/brand/aurotap-v5-mark.svg', type: 'image/svg+xml', sizes: 'any' }],
+//     shortcut: [{ url: '/brand/aurotap-v5-mark.svg' }],
 //     apple: [
 //       {
 //         url: '/icons/icon-512x512.png',
@@ -631,7 +631,7 @@ export default function RootLayout({
 //         sizes: '512x512',
 //       },
 //     ],
-//     other: [{ rel: 'mask-icon', url: '/favicon.svg', color: '#2563EB' }],
+//     other: [{ rel: 'mask-icon', url: '/brand/aurotap-v5-mark.svg', color: '#2563EB' }],
 //   },
 
 //   /* ── PWA ────────────────────────────────────────────────────────────── */
