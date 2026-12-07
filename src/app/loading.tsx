@@ -6,7 +6,7 @@
  * WHY IT IS BUILT THIS WAY
  * ─────────────────────────
  * 1. Server Component, zero JavaScript.
- *    It paints with the first HTML bytes. No hydration, no useEffect,
+ *    It paints with the first HTML bytes. No hydration, no client effects,
  *    no matchMedia: reduced motion is handled in CSS.
  *
  * 2. Delayed reveal (anti-flash).
