@@ -17,7 +17,7 @@ test('account snapshots are short-lived and owner scoped, with legacy cache remo
 test('account shortcuts are reachable with shared bottom navigation and guarded guest flows',()=>{
  const s=read('src/app/customer/account/page.tsx');
  for(const route of ['subscriptions','loyalty','history','addresses','home','referrals','support','account-recovery'])assert.ok(s.includes('href="/customer/'+route+'"'));
- for(const route of ['subscriptions','loyalty','referrals','addresses','support','history','home'])assert.match(read('src/app/customer/'+route+'/page.tsx'),/<BottomNav/);
+ for(const route of ['subscriptions','loyalty','referrals','addresses','support','history','home'])assert.match(read('src/app/customer/'+route+'/page.tsx').split('\n').filter(line=>!line.trimStart().startsWith('//')).join('\n'),/<BottomNav/);
  assert.match(read('src/app/customer/subscriptions/page.tsx'),/href="\/"\s+className="hover:text-cyan-700"/);
  assert.match(read('src/app/customer/referrals/page.tsx'),/if \(hydrated && !isLoggedIn && invited\)/);
 });
