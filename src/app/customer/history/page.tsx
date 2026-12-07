@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import OrdersLoading from './loading';
 import {
   ArrowRight,
   CheckCircle2,
@@ -250,11 +251,22 @@ function OrderCard({
 }
 
 export default function OrderHistoryPage() {
+  return <Suspense fallback={<OrdersLoading />}><OrderHistoryRoute /></Suspense>;
+}
+
+function OrderHistoryRoute() {
+  const search = useSearchParams();
+  const auth = useAuth();
+  const initialFilter = FILTERS.find(item => item.value === search.get('filter'))?.value ?? 'all';
+  // Account shortcuts and identity changes must not retain a previous customer's list.
+  return <OrderHistoryContent key={`${auth.session?.userId ?? 'guest'}:${initialFilter}`} initialFilter={initialFilter} auth={auth} />;
+}
+
+function OrderHistoryContent({ initialFilter, auth }: { initialFilter: OrderFilter; auth: ReturnType<typeof useAuth> }) {
   const router = useRouter();
   const pathname = usePathname() ?? '/customer/history';
-  const { hydrated, isLoggedIn, isCustomer } = useAuth();
-
-  const [filter, setFilter] = useState<OrderFilter>('all');
+  const { hydrated, isLoggedIn, isCustomer } = auth;
+  const [filter, setFilter] = useState<OrderFilter>(initialFilter);
 
   const {
     orders,
@@ -276,21 +288,12 @@ export default function OrderHistoryPage() {
   useEffect(() => {
     if (hydrated && !isLoggedIn) {
       router.replace(
-        `/auth/login?returnTo=${encodeURIComponent(pathname)}`,
+        `/auth/login?returnTo=${encodeURIComponent(initialFilter === 'all' ? pathname : `${pathname}?filter=${initialFilter}`)}`,
       );
     }
-  }, [hydrated, isLoggedIn, router, pathname]);
+  }, [hydrated, isLoggedIn, router, pathname, initialFilter]);
 
-  if (!hydrated || !isLoggedIn) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <span
-          className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-600"
-          aria-label="Loading"
-        />
-      </div>
-    );
-  }
+  if (!hydrated || !isLoggedIn) return <OrdersLoading />;
 
   if (!isCustomer) {
     return (
@@ -353,7 +356,7 @@ export default function OrderHistoryPage() {
             </div>
 
             <p className="mt-1 text-sm text-slate-500">
-              Track deliveries, reorder water, and manage your past orders.
+              Track active deliveries, view past orders and reorder water.
             </p>
           </div>
 
@@ -512,7 +515,7 @@ export default function OrderHistoryPage() {
         ) : null}
       </div>
 
-      <BottomNav activeOrderId={activeOrder?.id ?? null} />
+      <BottomNav activeOrderId={activeOrder?.id ?? null} ordersListMode />
     </div>
   );
 }

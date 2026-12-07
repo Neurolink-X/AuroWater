@@ -22,7 +22,7 @@ type Profile = {
   created_at: string | null; settings?: Settings | null;
 };
 type Stats = {
-  total_orders?: number; total_spent?: number; cans_ordered?: number;
+  total_orders?: number; active_orders?: number; total_spent?: number; cans_ordered?: number;
   member_since?: string | null; avg_rating?: number | null; total_reviews?: number;
 };
 type Envelope<T> = { success?: boolean; data?: T; error?: string };
@@ -541,6 +541,17 @@ function CustomerAccountContent({ auth }: { auth: ReturnType<typeof useAuth> }) 
               <Link href="/customer/history" className={`inline-flex min-h-11 items-center justify-center rounded-xl border border-white/30 px-5 text-sm font-bold ${focusRing}`}>{t('myOrders')}</Link>
             </div>
           </header>
+
+          {/* The existing stats request already supplies active_orders. No extra polling or order-list fetch. */}
+          <Link href="/customer/history?filter=active" className={`mt-4 flex min-h-14 items-center gap-3 rounded-2xl border border-sky-200 bg-white p-4 text-slate-900 shadow-sm hover:bg-sky-50 ${focusRing}`}>
+            <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-sky-100 text-xl">🚚</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-black">{lang === 'hi' ? 'ऑर्डर ट्रैक करें' : 'Track orders'}</span>
+              <span className="block text-xs text-slate-600">{lang === 'hi' ? 'अपने चालू ऑर्डर देखें' : 'View your active orders'}</span>
+            </span>
+            {!loading && !partial && !error && typeof stats?.active_orders === 'number' && stats.active_orders > 0 && <span className="shrink-0 rounded-full bg-sky-100 px-2.5 py-1 text-xs font-bold text-sky-800">{stats.active_orders} {lang === 'hi' ? 'चालू' : 'active'}</span>}
+            <span aria-hidden="true" className="text-lg text-sky-700">›</span>
+          </Link>
 
           {error && (
             <div className="mt-5 rounded-2xl border border-rose-200 bg-rose-50 p-4" role="alert">

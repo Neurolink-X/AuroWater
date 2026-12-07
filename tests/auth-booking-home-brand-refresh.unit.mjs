@@ -7,12 +7,12 @@ const lum=h=>h.match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:
 test('homepage auth and booking visual palette is scoped and primary CTA contrast exceeds AA',()=>{
  assert.match(home,/\.aw-home\{--navy:#0B3064/);
  assert.match(home,/\.aw-hero-bg\{background:linear-gradient\(135deg,#214E73/);
- assert.match(home,/\.aw-hero-bg \.aw-btn\{background:#F4F8FB;color:#16436A/);
- assert.ok((lum('F4F8FB')+.05)/(lum('16436A')+.05)>=4.5);
- assert.ok((lum('B8DDEB')+.05)/(lum('214E73')+.05)>=4.5);
+ assert.match(home,/\.aw-hero-bg \.aw-btn\{background:#65D9FF;color:#083451/);
+ assert.ok((lum('65D9FF')+.05)/(lum('083451')+.05)>=4.5);
+ assert.ok((lum('B1E8FF')+.05)/(lum('214E73')+.05)>=4.5);
  assert.doesNotMatch(home,/\.aw-btn\{[^}]*animation:aw-grad/);
  assert.doesNotMatch(home,/animation:aw-hero-shimmer/);
- assert.ok((lum('F4F8FB')+.05)/(lum('2C597B')+.05)>=4.5);
+ assert.ok((lum('F4FAFF')+.05)/(lum('204D70')+.05)>=4.5);
  assert.match(page,/themeColor: '#214E73'/);
 });
 test('home retains live price checks, authenticated booking links and coverage lookup',()=>{
