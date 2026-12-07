@@ -369,6 +369,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         .aw-price-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
         .aw-price-card{overflow:hidden;min-width:0;--aw-art-size:40px}
         @media (min-width:320px){.aw-price-card.has-art .aw-price-value{padding-inline-end:calc(var(--aw-art-size) + 4px);max-width:100%}}
+        .aw-price-art-slot{right:0;top:50%;transform:translateY(-50%)}
         .aw-price-card .aw-price-value{overflow-wrap:anywhere;white-space:normal}
         .aw-price-card .aw-price-label{overflow-wrap:break-word}
         @media (min-width:768px) and (max-width:1023px){.aw-price-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -376,7 +377,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         @media (max-width:359px){
           .aw-hero-bg .aw-hero-actions>a{padding-inline:1rem}
           .aw-price-card{padding-inline:.75rem}
-          .aw-price-card .aw-price-art-slot{right:-.125rem;top:-.125rem}
+          
           .aw-home #services .aw-glass{padding:1.25rem}
           .aw-home .aw-tab{white-space:normal;padding-inline:.65rem}
         }
@@ -385,7 +386,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         .hero-hi{font-family:'Noto Sans Devanagari',system-ui,sans-serif;font-weight:700;font-size:clamp(1.8rem,5vw,3.4rem);line-height:1.35;color:#fff}
         .hero-acc{color:#94E8FF}
         .aw-hero-copy h1{text-shadow:0 2px 7px rgba(0,22,63,.34)}
-        .aw-price-art{display:block;width:var(--aw-art-size);height:var(--aw-art-size);pointer-events:none;background-image:url('/images/price-card-products-v1.webp');background-size:400% 100%;background-repeat:no-repeat;border-radius:7px;mask-image:radial-gradient(ellipse 73% 74% at center,#000 57%,transparent 100%);transition:transform .18s ease-out}
+        .aw-price-art{display:block;width:var(--aw-art-size);height:var(--aw-art-size);pointer-events:none;background-image:url('/images/price-card-products-v2.webp');background-size:400% 100%;background-repeat:no-repeat;transition:transform .18s ease-out}
         @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.aw-price-card:hover .aw-price-art{transform:translateY(-2px)}}
         @media (min-width:1024px) and (max-width:1279px){.aw-price-card{--aw-art-size:26px}}
         @media (max-width:359px){.aw-price-card{--aw-art-size:30px}}
@@ -501,7 +502,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                       [displayPrice(currentTank), 'Tank cleaning from'],
                     ].map(([v, l], index) => (
                       <div key={l} className={`aw-price-card min-w-0 rounded-xl border border-white/25 bg-white/[0.12] px-4 py-3 ${(pricingReady || index === 2) && v.length <= 5 ? 'has-art' : ''}`}>
-                        <div className={`flex min-h-7 items-center whitespace-nowrap font-black text-white ${!pricingReady && l !== 'Price lock on plans' ? 'text-sm' : 'text-xl'} relative`}><span className="aw-price-value relative z-10 min-w-0">{v}</span>{(pricingReady || index === 2) && v.length <= 5 && <span className="aw-price-art-slot pointer-events-none absolute -right-1 -top-2 hidden min-[320px]:block"><PriceCardArt index={index}/></span>}</div>
+                        <div className={`flex min-h-7 items-center whitespace-nowrap font-black text-white ${!pricingReady && l !== 'Price lock on plans' ? 'text-sm' : 'text-xl'} relative`}><span className="aw-price-value relative z-10 min-w-0">{v}</span>{(pricingReady || index === 2) && v.length <= 5 && <span className="aw-price-art-slot pointer-events-none absolute hidden min-[320px]:block"><PriceCardArt index={index}/></span>}</div>
                         <div className="aw-price-label mt-1 text-xs text-blue-50">{l}</div>
                       </div>
                     ))}
@@ -512,13 +513,13 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                 <div className="aw-hero-visual flex flex-col gap-4">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {[
-                      { src: '/images/water_can.webp', alt: 'Clean 20 litre RO drinking water dispenser for home delivery', tag: '20L RO cans', priority: false },
-                      { src: '/Friendly Kitchen Water Service Team.png', alt: 'Illustrative scene of a water can being delivered at a doorstep', tag: 'How delivery works', priority: false },
-                      { src: '/mentinence image.png', alt: 'Illustrative plumbing and tank-care scene', tag: 'Plumbing & tanks', priority: false },
+                      { src: '/Can image.png', alt: '20 litre RO drinking water delivery', tag: '20L RO cans', priority: false, quality: 85, position: 'object-top' },
+                      { src: '/Friendly Kitchen Water Service Team.png', alt: 'Illustrative scene of a water can being delivered at a doorstep', tag: 'How delivery works', priority: false, quality: 85, position: 'object-top' },
+                      { src: '/mentinence image.png', alt: 'Illustrative plumbing and tank-care scene', tag: 'Plumbing & tanks', priority: false, quality: 75, position: 'object-center' },
                     ].map(im => (
                       <figure key={im.tag} className="relative overflow-hidden rounded-2xl border border-white/25 bg-white/[0.12]">
                         <div className="relative aspect-[4/3] w-full">
-                          <Image src={im.src} alt={im.alt} fill priority={im.priority} sizes="(max-width:639px) 100vw, (max-width:1023px) 31vw, 16vw" className="object-cover" />
+                          <Image src={im.src} alt={im.alt} fill priority={im.priority} quality={im.quality} sizes="(max-width:639px) calc(100vw - 40px), (max-width:1023px) 31vw, 16vw" className={`object-cover ${im.position}`} />
                         </div>
                         <figcaption className="px-3 py-2 text-xs font-semibold text-white">{im.tag}</figcaption>
                       </figure>

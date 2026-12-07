@@ -167,6 +167,8 @@ export const EXPLICIT_RUNTIME_OWNERS = Object.freeze({
   'src/components/booking/BookingWizard.tsx': ['booking', 'pricing', 'subscriptions', 'dispatch', 'finance', 'notifications'],
   'src/components/layout/AnnouncementBar.tsx': ['notifications'],
   'src/components/layout/Header.tsx': ['auth', 'booking', 'notifications'],
+  'src/components/layout/Footer.tsx': ['auth', 'booking'],
+  'src/lib/pwa/install.ts': ['auth', 'booking'],
   'src/components/layout/RootChrome.tsx': ['auth', 'booking', 'admin', 'supplier', 'technician'],
   'src/components/ui/WhatsAppFAB.tsx': ['booking'],
   'src/components/operations/NearbyRoutePanel.tsx': ['dispatch', 'supplier', 'technician'],

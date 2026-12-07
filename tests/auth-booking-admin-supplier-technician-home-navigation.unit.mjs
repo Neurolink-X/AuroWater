@@ -22,10 +22,10 @@ test('public mobile navigation respects existing protected routes and does not d
 test('price card art is decorative and uses verified dynamic prices with no animation runtime',()=>{
  assert.match(home,/function PriceCardArt/);
  assert.match(home,/aria-hidden="true" className="aw-price-art"/);
- assert.match(home,/price-card-products-v1\.webp/);
- assert.match(home,/mask-image:radial-gradient/);
- assert.match(home,/pointer-events-none absolute -right-1 -top-2/);
- assert.ok(readFileSync("public/images/price-card-products-v1.webp").length <= 4096);
+ assert.match(home,/price-card-products-v2\.webp/);
+ assert.doesNotMatch(home,/\.aw-price-art\{[^}]*mask-image/);
+ assert.match(home,/\.aw-price-art-slot\{right:0;top:50%;transform:translateY\(-50%\)/);
+ assert.ok(readFileSync("public/images/price-card-products-v2.webp").length <= 8192);
  assert.match(home,/\(pricingReady \|\| index === 2\)/);
  assert.match(home,/displayPrice\(currentNormal\)/);
  assert.match(home,/prefers-reduced-motion:reduce/);

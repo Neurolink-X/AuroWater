@@ -43,7 +43,7 @@ test('SEO, images, public chrome and booking intents remain intact', () => {
     assert.ok(home.includes(intent), 'Missing booking intent: ' + intent);
   }
   for (const asset of [
-    '/images/water_can.webp',
+    '/Can image.png',
     '/Friendly Kitchen Water Service Team.png',
     '/mentinence image.png',
   ]) assert.ok(home.includes(asset), 'Missing hero image: ' + asset);

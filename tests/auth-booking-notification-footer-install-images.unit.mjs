@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const read=p=>readFileSync(p,'utf8');
+const footer=read('src/components/layout/Footer.tsx');
+const header=read('src/components/layout/Header.tsx');
+const store=read('src/lib/pwa/install.ts');
+const home=read('src/app/(public)/HomeClient.tsx');
+test('footer and header use one native install prompt with device-specific fallback',()=>{
+ for(const s of [footer,header])assert.match(s,/from '@\/lib\/pwa\/install'/);
+ assert.match(store,/window.addEventListener\('beforeinstallprompt'/);
+ assert.match(store,/window.addEventListener\('appinstalled'/);
+ assert.match(store,/env !== 'unknown' && env !== 'standalone' && !installedEvent/);
+ assert.match(store,/useSyncExternalStore\(subscribeEnvironment, readEnvironment, serverEnvironment\)/);
+ assert.match(store,/removeEventListener\?\.\('change', listener\)/);
+ assert.doesNotMatch(store,/setEnv\(/);
+ assert.match(store,/deferredPrompt = null;\s+notifyInstall\(\);\s+try/);
+ assert.match(footer,/<FooterInstallApp \/>/);
+ assert.match(footer,/if \(!install.visible\) return null/);
+ assert.match(footer,/AuroTap web app · via browser/);
+ assert.doesNotMatch(footer,/play\.google\.com\/store/);
+ assert.match(footer,/Add to Home Screen/);
+ assert.match(footer,/min-h-12 max-w-full/);
+ assert.match(header,/max-h-\[calc\(100dvh-1rem\)\].*overflow-y-auto/);
+});
+test('full transparent product art and high quality responsive service assets preserve lazy loading',()=>{
+ const art=readFileSync('public/images/price-card-products-v2.webp');
+ assert.equal(art.subarray(0,4).toString(),'RIFF');assert.equal(art.subarray(8,12).toString(),'WEBP');
+ assert.equal(art.readUIntLE(24,3)+1,320);assert.equal(art.readUIntLE(27,3)+1,80);
+ assert.ok(art[20]&16);assert.ok(art.length<=8192);
+ assert.match(home,/background-size:400% 100%/);assert.doesNotMatch(home,/\.aw-price-art\{[^}]*mask-image/);
+ assert.match(home,/\.aw-price-art-slot\{right:0;top:50%/);
+ assert.match(home,/src: '\/Can image.png'[^\n]+quality: 85/);
+ assert.match(home,/src: '\/Friendly Kitchen Water Service Team.png'[^\n]+quality: 85/);
+ assert.match(home,/src: '\/mentinence image.png'[^\n]+quality: 75/);
+ assert.match(home,/quality=\{im.quality\}/);
+ assert.match(read('next.config.ts'),/qualities: \[75, 85\]/);
+});
