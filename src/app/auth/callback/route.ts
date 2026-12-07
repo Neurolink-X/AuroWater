@@ -178,7 +178,15 @@ setAll(cookies: CookieToSet[]) {
       authError
     );
 
-    return redirect(brandedEmailFlow ? '/auth/email?status=expired' : googleFlow ? '/auth/login?error=google_signin_failed' : '/auth/login?error=oauth_callback_failed');
+    if (googleFlow) {
+      const denied = authError.includes('Use your existing sign-in method.');
+      const cancelled = requestUrl.searchParams.get('error') === 'access_denied';
+      const errorCode = denied ? 'google_existing_account' : cancelled ? 'google_cancelled' : 'google_signin_failed';
+      const response = redirect('/auth/login?error='+errorCode);
+      response.headers.set('Cache-Control','no-store');
+      return response;
+    }
+    return redirect(brandedEmailFlow ? '/auth/email?status=expired' : '/auth/login?error=oauth_callback_failed');
   }
 
   const {

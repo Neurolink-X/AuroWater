@@ -227,15 +227,18 @@ function LoginPageInner() {
     ROLE_META.customer;
 
   const urlError = searchParams.get('error');
+  const [dismissedError, setDismissedError] = useState<string | null>(null);
+  const activeUrlError = dismissedError === urlError ? null : urlError;
+  const googleError = activeUrlError?.startsWith('google_') === true;
 
   const displayedErr =
     err ??
-    (urlError
+    (activeUrlError
       ? (() => {
           try {
-            return urlError === 'google_signin_failed' ? 'Google sign-in could not finish. Existing email customers can sign in with their password and opt in to Google sign-in.' : urlError === 'google_unavailable' ? 'Google sign-in is currently unavailable. Please continue with email.' : decodeURIComponent(urlError);
+            return activeUrlError === 'google_existing_account' ? 'Use your existing AuroTap sign-in method. If you registered with email, sign in using your email and password.' : activeUrlError === 'google_signin_failed' ? 'Google sign-in could not be completed. Try again or sign in with email.' : activeUrlError === 'google_cancelled' ? 'Google sign-in was cancelled. You can try again or sign in with email.' : activeUrlError === 'google_unavailable' ? 'Google sign-in is temporarily unavailable. Please sign in with email.' : 'Sign-in could not be completed. Please try again.';
           } catch {
-            return urlError;
+            return 'Sign-in could not be completed. Please try again.';
           }
         })()
       : null);
@@ -260,6 +263,7 @@ function LoginPageInner() {
 
       setErr(null);
       setErrCode(null);
+      setDismissedError(urlError);
     };
   }
 
@@ -321,7 +325,7 @@ function LoginPageInner() {
       );
 
       toast.success('Welcome back! 👋');
-      if (enableGoogle && !result.google_link_enabled) toast.info('Google linking requires verified email ownership. You can continue using your password or contact account support.');
+      if (enableGoogle && !result.google_link_enabled) toast.info('You are signed in. To enable Google sign-in, verify ownership of your registered email or contact support.');
 
       const sanitized = safeReturnTo(
         searchParams.get('returnTo')
@@ -417,13 +421,13 @@ function LoginPageInner() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-slate-950">
+    <main className="aw-login-shell relative min-h-dvh overflow-x-clip bg-white sm:bg-slate-950">
       {/* ------------------------------------------------------------------ */}
       {/* Background                                                         */}
       {/* ------------------------------------------------------------------ */}
 
       <div
-        className="pointer-events-none absolute inset-0"
+        className="aw-login-decoration pointer-events-none absolute inset-0 hidden sm:block"
         aria-hidden="true"
       >
         <div className="absolute -left-32 -top-32 h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl" />
@@ -431,13 +435,13 @@ function LoginPageInner() {
         <div className="absolute left-1/2 top-1/3 h-72 w-72 -translate-x-1/2 rounded-full bg-sky-400/5 blur-3xl" />
       </div>
 
-      <div className="relative mx-auto flex min-h-screen w-full items-center justify-center px-3 py-4 sm:px-6 sm:py-8 lg:px-8">
-        <div className="w-full max-w-6xl overflow-hidden rounded-[24px] border border-white/10 bg-white shadow-[0_30px_100px_rgba(0,0,0,0.35)] sm:rounded-[30px] lg:grid lg:grid-cols-[0.9fr_1.1fr]">
+      <div className="aw-login-frame relative mx-auto flex min-h-dvh w-full items-start justify-center sm:items-center sm:px-6 sm:py-8 lg:px-8">
+        <div className="aw-login-card w-full max-w-md bg-white sm:max-w-xl sm:overflow-hidden sm:rounded-[24px] sm:shadow-xl lg:max-w-6xl lg:grid lg:grid-cols-[0.9fr_1.1fr]">
           {/* ================================================================ */}
           {/* LEFT / BRAND PANEL                                               */}
           {/* ================================================================ */}
 
-          <section className="relative hidden min-h-[700px] overflow-hidden bg-[linear-gradient(145deg,#071426_0%,#0b203b_48%,#09233d_100%)] p-8 text-white sm:p-10 lg:flex lg:flex-col lg:justify-between xl:p-12">
+          <section className="aw-login-desktop-brand relative hidden min-h-[700px] overflow-hidden bg-[linear-gradient(145deg,#071426_0%,#0b203b_48%,#09233d_100%)] p-8 text-white sm:p-10 lg:flex lg:flex-col lg:justify-between xl:p-12">
             <div
               className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-cyan-400/10 blur-3xl"
               aria-hidden="true"
@@ -546,9 +550,9 @@ function LoginPageInner() {
           {/* RIGHT / FORM PANEL                                                */}
           {/* ================================================================ */}
 
-          <section className="flex min-h-[calc(100vh-2rem)] flex-col bg-white sm:min-h-0 lg:min-h-[700px]">
+          <section className="aw-login-panel flex min-h-dvh min-w-0 flex-col bg-white sm:min-h-0 lg:min-h-[700px]">
             {/* Mobile brand header */}
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-7 lg:hidden">
+            <div className="aw-login-mobile-brand flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-7 lg:hidden">
               <Link
                 href="/"
                 className="flex items-center gap-2.5"
@@ -568,8 +572,8 @@ function LoginPageInner() {
               </span>
             </div>
 
-            <div className="flex flex-1 items-center px-5 py-7 sm:px-8 sm:py-10 lg:px-10 xl:px-14">
-              <div className="mx-auto w-full max-w-md">
+            <div className="aw-login-content flex flex-1 items-start px-5 py-7 sm:items-center sm:px-8 sm:py-10 lg:px-10 xl:px-14">
+              <div className="aw-login-fields mx-auto w-full max-w-md min-w-0">
                 {/* Heading */}
                 <div>
                   <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-[11px] font-bold text-blue-700">
@@ -588,6 +592,7 @@ function LoginPageInner() {
                 </div>
 
                 <GoogleAuthButton returnTo={searchParams.get('returnTo')} disabled={loading}/>
+                {googleError && !err && displayedErr && <div role="alert" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-6 text-slate-900"><p>{displayedErr}</p><button type="button" onClick={()=>setDismissedError(urlError)} className="mt-2 min-h-11 font-semibold text-blue-800 underline">Dismiss</button></div>}
                 {/* Form */}
                 <form
                   onSubmit={(event) => {
@@ -633,7 +638,7 @@ function LoginPageInner() {
                             : undefined
                         }
                         className={[
-                          'aw-login-input h-[52px] w-full rounded-2xl border bg-white pl-11 pr-4 text-[15px] text-slate-950 outline-none transition',
+                          'aw-login-input h-[52px] w-full rounded-2xl border bg-white pl-11 pr-4 text-base text-slate-950 outline-none transition',
                           'placeholder:text-slate-400',
                           'focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10',
                           'disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400',
@@ -702,7 +707,7 @@ function LoginPageInner() {
                             : undefined
                         }
                         className={[
-                          'aw-login-input h-[52px] w-full rounded-2xl border bg-white pl-11 pr-12 text-[15px] text-slate-950 outline-none transition',
+                          'aw-login-input h-[52px] w-full rounded-2xl border bg-white pl-11 pr-12 text-base text-slate-950 outline-none transition',
                           'placeholder:text-slate-400',
                           'focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10',
                           'disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400',
@@ -748,7 +753,7 @@ function LoginPageInner() {
                   </div>
 
                   {/* Error */}
-                  {displayedErr && (
+                  {displayedErr && (!googleError || err) && (
                     <div
                       role="alert"
                       className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4"
@@ -778,7 +783,7 @@ function LoginPageInner() {
                     </div>
                   )}
 
-                  {googleUiEnabled && <label className="mt-4 flex items-start gap-2 text-xs text-slate-600"><input type="checkbox" checked={enableGoogle} onChange={e=>setEnableGoogle(e.target.checked)} className="mt-0.5"/> <span>For verified customer accounts: allow future Google sign-in with this email.</span></label>}
+                  {googleUiEnabled && <label className="mt-4 flex items-start gap-2 text-xs text-slate-600"><input type="checkbox" checked={enableGoogle} onChange={e=>setEnableGoogle(e.target.checked)} className="mt-0.5"/> <span>Allow Google sign-in for my verified customer email (optional).</span></label>}
                   {/* Submit */}
                   <button
                     type="submit"
@@ -877,7 +882,7 @@ function LoginPageInner() {
             </div>
 
             {/* Bottom mobile reassurance */}
-            <div className="border-t border-slate-100 px-5 py-4 text-center sm:px-8 lg:hidden">
+            <div className="aw-login-mobile-footer border-t border-slate-100 px-5 py-4 text-center sm:px-8 lg:hidden">
               <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
                 Pure · Fast · Trusted
               </p>
@@ -887,6 +892,19 @@ function LoginPageInner() {
       </div>
 
       <style jsx global>{`
+        /* Touch devices retain a single-column login even when the browser uses a wide viewport. */
+        @media (hover:none) and (pointer:coarse) {
+          .aw-login-shell {background:#fff;}
+          .aw-login-decoration,.aw-login-desktop-brand {display:none;}
+          .aw-login-frame {display:block;padding:0;min-height:100dvh;}
+          .aw-login-card {display:block;max-width:100%;border-radius:0;box-shadow:none;}
+          .aw-login-panel {min-height:100dvh;}
+          .aw-login-mobile-brand {display:flex;}
+          .aw-login-mobile-footer {display:block;}
+          .aw-login-content {align-items:flex-start;padding:24px 20px;}
+          .aw-login-fields {max-width:36rem;}
+        }
+
         @keyframes awFloat {
           0%,
           100% {
@@ -1017,7 +1035,6 @@ export default function LoginPage() {
 //     (urlError
 //       ? (() => {
 //           try {
-//             return decodeURIComponent(urlError);
 //           } catch {
 //             return urlError;
 //           }
