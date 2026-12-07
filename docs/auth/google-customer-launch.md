@@ -7,3 +7,6 @@ Before enabling: review and test sql/google_customer_launch_guard.sql in disposa
 
 ## Follow-up ownership and branding hardening
 Legacy server-confirmed email is not proof of ownership. The approval must match both the password-proven opt-in and the server-owned mailbox marker recorded only after a real signup verification token. Existing unverified mixed accounts remain password-only until support verifies ownership; do not bulk mark them verified. Manual registration remains available. See branded-email-setup.md for hosted email template activation.
+
+## Production preparation — 2026-12-07
+Migration `20261207052709_prepare_google_customer_hook_and_unique_indexes.sql` installs the dormant hook and two unique indexes. The hosted hook, restrictive order policy and feature flags are not activated. Direct SQL tests returned expected results for 35 password claims, 8 non-customer OAuth denials, 2 Google-only accounts, 2 refresh claims and 1 mixed-account denial. These are simulated hook invocations, not hosted OAuth E2E. Complete isolated staging verification and check the existing hosted hook configuration before activating. Existing sessions were not revoked. The remaining policy is in the reviewed rollout SQL.
