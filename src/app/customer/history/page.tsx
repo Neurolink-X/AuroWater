@@ -330,7 +330,7 @@ export default function OrderHistoryPage() {
         <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <Link
-              href="/customer/home"
+              href="/"
               className="inline-flex min-h-9 items-center text-sm font-semibold text-emerald-700 hover:underline"
             >
               ← Home
