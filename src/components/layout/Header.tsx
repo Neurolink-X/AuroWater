@@ -22,17 +22,24 @@ import { triggerInstall, useInstall, type Platform } from '@/lib/pwa/install';
 /* ───────────── Navigation data ───────────── */
 
 /** "Services" is rendered separately (link + quick-book menu). */
-const PRIMARY_LINKS = [
-  { label: 'How it works', href: '/how-it-works', hint: 'Order in three steps' },
-  { label: 'Blog & Guides', href: '/blog', hint: 'Water delivery and home care advice' },
-  { label: 'Pricing', href: '/pricing', hint: 'Clear, upfront rates' },
-];
+const NAV_LINKS = {
+  allServices: { label: 'All services', href: '/services', hint: 'Everything we offer' },
+  pricing: { label: 'Pricing', href: '/pricing', hint: 'Clear, upfront rates' },
+  howItWorks: { label: 'How it works', href: '/how-it-works', hint: 'Order in three steps' },
+  technicians: { label: 'Technicians', href: '/technicians', hint: 'Verified service professionals' },
+  contact: { label: 'Contact', href: '/contact', hint: 'Talk to our team' },
+  blog: { label: 'Blog & Guides', href: '/blog', hint: 'Water delivery and home care advice' },
+  about: { label: 'About', href: '/about', hint: 'Who we are' },
+  partner: { label: 'Become a partner', href: '/register/pro', hint: 'Supplier and technician signup' },
+} as const;
 
-const MORE_LINKS = [
-  { label: 'Technicians', href: '/technicians', hint: 'Verified service professionals' },
-  { label: 'About', href: '/about', hint: 'Who we are' },
-  { label: 'Contact', href: '/contact', hint: 'Talk to our team' },
-  { label: 'Become a partner', href: '/register/pro', hint: 'Supplier and technician signup' },
+// Static navigation data: no per-render sorting, requests or duplicate route definitions.
+const PRIMARY_LINKS = [NAV_LINKS.pricing, NAV_LINKS.howItWorks, NAV_LINKS.blog];
+const MORE_LINKS = [NAV_LINKS.technicians, NAV_LINKS.contact, NAV_LINKS.about, NAV_LINKS.partner];
+const DRAWER_LINKS = [
+  NAV_LINKS.allServices, NAV_LINKS.pricing, NAV_LINKS.howItWorks,
+  NAV_LINKS.technicians, NAV_LINKS.contact, NAV_LINKS.blog,
+  NAV_LINKS.about, NAV_LINKS.partner,
 ];
 
 /**
@@ -523,7 +530,8 @@ export default function Header() {
     window.location.replace('/');
   }, [signingOut]);
 
-  const initial = (user?.full_name || user?.email || 'U').charAt(0).toUpperCase();
+  const displayName = user?.full_name?.trim() || '';
+  const initial = (displayName || user?.email || 'U').charAt(0).toUpperCase();
 
   const linkClass = (active: boolean) =>
     `relative whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
@@ -534,8 +542,6 @@ export default function Header() {
 
   const menuItem =
     'block rounded-xl px-3 py-2.5 text-sm text-neutral-200 transition-colors hover:bg-white/5 focus-visible:bg-white/5 focus-visible:outline-none';
-
-  const drawerLinks = [{ label: 'All services', href: '/services', hint: 'Everything we offer' }, ...PRIMARY_LINKS, ...MORE_LINKS];
 
   return (
     <>
@@ -884,6 +890,7 @@ export default function Header() {
           {hydrated && isLoggedIn && user ? (
             <Link
               href={isCustomer ? "/customer/account" : dashboardHref}
+              prefetch={false}
               onClick={() => setMobileOpen(false)}
               className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3 transition-colors hover:border-cyan-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
             >
@@ -891,10 +898,11 @@ export default function Header() {
                 {initial}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-white">{user.full_name || 'Your account'}</span>
-                <span className="block truncate text-xs text-neutral-400">{user.email || 'Open your dashboard'}</span>
+                {displayName && <span className="block truncate text-sm font-semibold text-white" title={displayName}>{displayName}</span>}
+                <span className={displayName ? 'block text-xs font-semibold text-cyan-200' : 'block text-sm font-semibold text-white'}>{isCustomer ? 'My account' : 'Dashboard'}</span>
+                {user.email && <span className="block truncate text-xs text-slate-300" title={user.email}>{user.email}</span>}
               </span>
-              <ArrowRight className="h-4 w-4 text-neutral-500" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" />
             </Link>
           ) : null}
 
@@ -921,10 +929,10 @@ export default function Header() {
 
           {hydrated && isLoggedIn && (
             <section aria-label="Account shortcuts">
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2 min-[320px]:grid-cols-2">
                 {isCustomer && <Link href="/customer/history" prefetch={false} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center justify-center rounded-xl bg-cyan-300 px-2 text-center text-sm font-bold text-[#082B45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">My orders</Link>}
                 {isCustomer && <Link href="/customer/addresses" prefetch={false} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center justify-center rounded-xl border border-white/15 px-2 text-center text-sm font-semibold text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">Saved addresses</Link>}
-                <Link href={dashboardHref} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center justify-center rounded-xl border border-white/15 px-2 text-center text-sm font-semibold text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">Dashboard</Link>
+                <Link href={dashboardHref} prefetch={false} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center justify-center rounded-xl border border-white/15 px-2 text-center text-sm font-semibold text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">Dashboard</Link>
                 <Link href="/notifications" prefetch={false} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center justify-center rounded-xl border border-white/15 px-2 text-center text-sm font-semibold text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">Notifications</Link>
               </div>
             </section>
@@ -955,7 +963,7 @@ export default function Header() {
             <h2 id="drawer-book" className="mb-2.5 px-1 text-sm font-bold text-slate-200">
               Book a service
             </h2>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2 min-[320px]:grid-cols-2">
               {SERVICES.map((s) => (
                 <Link
                   key={s.key}
@@ -979,8 +987,8 @@ export default function Header() {
           </section>
 
           <nav aria-label="Mobile">
-            <ul className="divide-y divide-white/5 overflow-hidden rounded-2xl border border-white/5 bg-white/[0.03]">
-              {drawerLinks.map((link) => {
+            <ul className="divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
+              {DRAWER_LINKS.map((link) => {
                 const active = isActive(link.href);
                 return (
                   <li key={link.href}>
@@ -988,15 +996,16 @@ export default function Header() {
                       href={link.href}
                       prefetch={false}
                       aria-current={active ? 'page' : undefined}
-                      className={`flex items-center justify-between gap-3 px-4 py-3 transition-colors focus-visible:outline-none focus-visible:bg-white/5 ${
+                      onClick={() => setMobileOpen(false)}
+                      className={`flex min-h-[52px] min-w-0 items-center justify-between gap-3 px-3 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-400 sm:px-4 ${
                         active ? 'bg-cyan-500/10' : 'hover:bg-white/5'
                       }`}
                     >
-                      <span className="min-w-0">
-                        <span className={`block text-sm font-semibold ${active ? 'text-cyan-300' : 'text-white'}`}>
+                      <span className="min-w-0 flex-1">
+                        <span className={`block break-words text-sm font-semibold leading-snug ${active ? 'text-cyan-300' : 'text-white'}`}>
                           {link.label}
                         </span>
-                        <span className="block text-xs leading-snug text-slate-300">{link.hint}</span>
+                        <span className="mt-0.5 block break-words text-xs leading-snug text-slate-300">{link.hint}</span>
                       </span>
                       <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" />
                     </Link>
