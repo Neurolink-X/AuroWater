@@ -7,10 +7,14 @@ const root = process.cwd();
 const read = path => readFileSync(join(root, path), 'utf8');
 
 test('blog is discoverable in active mobile drawer and footer navigation', () => {
-  const header = read('src/components/layout/Header.tsx');
+  const header = read('src/components/layout/Header.tsx').split("\n// // 'use client';")[0];
   const footer = read('src/components/layout/Footer.tsx');
   assert.match(header, /\{ label: 'Blog & Guides', href: '\/blog'/);
-  assert.match(header, /const drawerLinks =/);
+  const drawer = header.match(/const DRAWER_LINKS = \[([\s\S]*?)\];/)?.[1] ?? '';
+  assert.match(drawer, /NAV_LINKS\.blog/);
+  const mobile = header.slice(header.indexOf('<nav aria-label="Mobile">'), header.indexOf('</nav>', header.indexOf('<nav aria-label="Mobile">')));
+  assert.match(mobile, /DRAWER_LINKS\.map/);
+  assert.match(mobile, /href=\{link\.href\}/);
   assert.match(footer, /\{ href: '\/blog', title: 'Guides & updates' \}/);
   assert.match(footer, /QUICK_LINKS\.map/);
 });
