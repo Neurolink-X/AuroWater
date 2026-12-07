@@ -15,22 +15,10 @@ import { writeSession } from '@/hooks/useAuth';
 import { setAuthGateCookies } from '@/lib/auth/client-gate-cookies';
 import { referralReturnPath } from '@/lib/referrals/invite-paths';
 import { createClient } from '@/utils/supabase/client';
+import GoogleAuthButton from '@/components/auth/GoogleAuthButton';
+import { CUSTOMER_CITIES } from '@/lib/auth/google-customer';
 
-const SERVICE_CITIES = [
-  'Kanpur',
-  'Gorakhpur',
-  'Lucknow',
-  'Delhi',
-  'Noida',
-  'Ghaziabad',
-  'Varanasi',
-  'Prayagraj',
-  'Agra',
-  'Meerut',
-  'Bareilly',
-  'Mathura',
-  
-] as const;
+const SERVICE_CITIES = CUSTOMER_CITIES;
 
 type City = (typeof SERVICE_CITIES)[number];
 
@@ -726,6 +714,7 @@ export default function RegisterPage() {
                 />
               </div>
 
+              {role === 'customer' && <GoogleAuthButton disabled={loading}/>}
               <form
                 onSubmit={onSubmit}
                 className="mt-7 space-y-5"

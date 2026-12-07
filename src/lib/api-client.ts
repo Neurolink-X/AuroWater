@@ -383,11 +383,11 @@ export async function authRegister(body: {
 export async function authLogin(
   email: string,
   password: string,
-  extra?: { phone?: string }
+  extra?: { phone?: string; enableGoogle?: boolean }
 ): Promise<LoginResult> {
   const data = await apiFetch<LoginResult>('/auth/login', {
     method: 'POST',
-    body: JSON.stringify({ email, password, phone: extra?.phone }),
+    body: JSON.stringify({ email, password, phone: extra?.phone, ...(extra?.enableGoogle ? {enable_google:true} : {}) }),
   });
   setToken(data.access_token);
   if (data.refresh_token) {

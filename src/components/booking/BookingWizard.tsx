@@ -1734,6 +1734,11 @@ export default function BookingWizard() {
             const errCode =
         (e as { code?: string; details?: { code?: string } } | null)?.code ??
         (e as { details?: { code?: string } } | null)?.details?.code;
+      if (errCode === 'GOOGLE_PROFILE_INCOMPLETE') {
+        try { safeSessionSet(bookingDraftKey(session?.userId ?? session?.aurotapId ?? null), JSON.stringify({ draft, step: 3, flow: DRAFT_FLOW })); } catch { /* */ }
+        router.push('/auth/google/complete?returnTo='+encodeURIComponent('/book#step-3'));
+        return;
+      }
       if (e instanceof ApiError && errCode === 'BOOKING_MAINTENANCE') {
         const message = 'New bookings are temporarily paused for maintenance. Existing orders continue normally. Your booking draft is saved.';
         setSubmitError(message);

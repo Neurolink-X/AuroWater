@@ -6,6 +6,9 @@ import type { CookieOptions } from '@supabase/ssr';
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { ensureProfileForUser } from '@/lib/auth/ensure-profile';
 import { referralReturnPath } from '@/lib/referrals/invite-paths';
+import { activeGoogleCustomer, googleClaims, googleIdentityAllowed, googleOriginAllowed, googleReturnPath, googleServerEnabled } from '@/lib/auth/google-customer';
+import { createServiceClient } from '@/utils/supabase/server';
+import type { ProfileRow } from '@/lib/db/types';
 
 type CookieToSet = {
   name: string;
@@ -83,9 +86,13 @@ export async function GET(request: NextRequest) {
     type
   );
 
-  const redirectOrigin = getRedirectOrigin(requestUrl);
+  const googleFlow = requestUrl.searchParams.get('flow') === 'google';
+  const redirectOrigin = googleFlow && googleOriginAllowed(requestUrl) ? requestUrl.origin : getRedirectOrigin(requestUrl);
   const loginUrl = new URL('/auth/login', redirectOrigin);
 
+  if (googleFlow && (!googleServerEnabled() || !googleOriginAllowed(requestUrl))) {
+    return NextResponse.redirect(new URL('/auth/login?error=google_unavailable', requestUrl.origin));
+  }
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey =
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
@@ -125,11 +132,12 @@ setAll(cookies: CookieToSet[]) {
   });
 
   let authError: string | null = null;
+  let exchangedToken = '';
 
   if (code) {
-    const { error } =
+    const { data, error } =
       await supabase.auth.exchangeCodeForSession(code);
-
+    exchangedToken = data.session?.access_token ?? '';
     authError = error?.message ?? null;
   } else if (tokenHash && type) {
     const { error } = await supabase.auth.verifyOtp({
@@ -166,7 +174,7 @@ setAll(cookies: CookieToSet[]) {
       authError
     );
 
-    return redirect('/auth/login?error=oauth_callback_failed');
+    return redirect(googleFlow ? '/auth/login?error=google_signin_failed' : '/auth/login?error=oauth_callback_failed');
   }
 
   const {
@@ -181,6 +189,26 @@ setAll(cookies: CookieToSet[]) {
     );
 
     return redirect('/auth/login?error=session_validation_failed');
+  }
+
+  // The launch hook must attest the actual OAuth session, not a cached cookie or URL flag.
+  if (googleFlow || (googleServerEnabled() && googleClaims(exchangedToken).oauth)) {
+    const reject = async () => {
+      await supabase.auth.signOut({scope:'local'}).catch(()=>{});
+      const response = redirect('/auth/login?error=google_signin_failed');
+      for (const name of ['aw_session','aw_role']) response.cookies.set(name,'',{path:'/',maxAge:0});
+      response.headers.set('Cache-Control','no-store');
+      return response;
+    };
+    try {
+      if (!googleServerEnabled() || !googleClaims(exchangedToken).hook || !googleIdentityAllowed(user)) return await reject();
+      const {data:profile,error} = await createServiceClient().from('profiles').select('*').eq('id',user.id).maybeSingle();
+      if (error || !profile || !activeGoogleCustomer(profile as ProfileRow)) return await reject();
+      const destination = '/auth/google/complete?returnTo='+encodeURIComponent(googleReturnPath(requestUrl.searchParams.get('next')));
+      const response=redirect(destination);
+      response.headers.set('Cache-Control','no-store');
+      return response;
+    } catch { return await reject(); }
   }
 
   let role: string;

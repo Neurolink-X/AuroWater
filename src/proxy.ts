@@ -96,6 +96,7 @@ const PUBLIC_EXACT: ReadonlySet<string> = new Set([
   '/auth/forgot-password',
   '/auth/reset-password',
   '/auth/callback',
+  '/auth/google/complete',
   '/auth/verify',
   '/auth/otp',
   '/auth/update-password',

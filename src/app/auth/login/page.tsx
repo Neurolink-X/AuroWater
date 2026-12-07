@@ -36,6 +36,8 @@ import { writeSession } from '@/hooks/useAuth';
 import { setAuthGateCookies } from '@/lib/auth/client-gate-cookies';
 import { createClient } from '@/utils/supabase/client';
 import { referralReturnPath } from '@/lib/referrals/invite-paths';
+import GoogleAuthButton from '@/components/auth/GoogleAuthButton';
+import { googleUiEnabled } from '@/lib/auth/google-customer';
 
 /* -------------------------------------------------------------------------- */
 /* Validation                                                                 */
@@ -200,6 +202,7 @@ function LoginPageInner() {
     useState(false);
 
   const [loading, setLoading] = useState(false);
+  const [enableGoogle, setEnableGoogle] = useState(false);
 
   const [err, setErr] =
     useState<string | null>(null);
@@ -229,7 +232,7 @@ function LoginPageInner() {
     (urlError
       ? (() => {
           try {
-            return decodeURIComponent(urlError);
+            return urlError === 'google_signin_failed' ? 'Google sign-in could not finish. Existing email customers can sign in with their password and opt in to Google sign-in.' : urlError === 'google_unavailable' ? 'Google sign-in is currently unavailable. Please continue with email.' : decodeURIComponent(urlError);
           } catch {
             return urlError;
           }
@@ -295,7 +298,8 @@ function LoginPageInner() {
     try {
       const result = await authLogin(
         parsed.data.email,
-        parsed.data.password
+        parsed.data.password,
+        { enableGoogle }
       );
 
       const role =
@@ -580,6 +584,7 @@ router.replace(destination);
                   </p>
                 </div>
 
+                <GoogleAuthButton returnTo={searchParams.get('returnTo')} disabled={loading}/>
                 {/* Form */}
                 <form
                   onSubmit={(event) => {
@@ -770,6 +775,7 @@ router.replace(destination);
                     </div>
                   )}
 
+                  {googleUiEnabled && <label className="mt-4 flex items-start gap-2 text-xs text-slate-600"><input type="checkbox" checked={enableGoogle} onChange={e=>setEnableGoogle(e.target.checked)} className="mt-0.5"/> <span>For customer accounts: allow future Google sign-in with this same email. Only select this if you own that Google account.</span></label>}
                   {/* Submit */}
                   <button
                     type="submit"
