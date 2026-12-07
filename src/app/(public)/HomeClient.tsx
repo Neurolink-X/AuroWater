@@ -205,14 +205,9 @@ function PricingSection({ normal, chilled, deliveryFee, plumberFee, tankFee }: {
   );
 }
 
+// Four product photo-style crops share one small local WebP sprite.
 function PriceCardArt({ index }: { index: number }) {
-  return <svg aria-hidden="true" focusable="false" viewBox="0 0 48 48" className="aw-price-art h-9 w-9 shrink-0">
-    {index < 2 ? <g stroke="#BDEBFF" strokeWidth="1.5" strokeLinejoin="round">
-      <path d="M19 4h10v6H19z" fill="#E0F2FE"/><path d="M19 10v5c-7 2-10 6-10 10v14c0 3 2 5 5 5h20c3 0 5-2 5-5V25c0-4-3-8-10-10v-5z" fill="#248DDA"/>
-      <path d="M10 24h28M10 37h28" opacity=".8"/><rect x="13" y="27" width="22" height="8" rx="2" fill="#E0F2FE"/>
-      {index === 1 && <path d="M40 3v12m-6-6h12m-10-4 8 8m0-8-8 8" stroke="white" strokeLinecap="round"/>}
-    </g> : index === 2 ? <g fill="none" stroke="#D5F3FF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="10" width="36" height="33" rx="5" fill="#1874C2"/><path d="M15 5v10M33 5v10M7 20h34m-24 9 5 5 9-10"/></g> : <g stroke="#D5F3FF" strokeWidth="1.5"><path d="M12 12h24l3 5v21c0 4-7 6-15 6S9 42 9 38V17z" fill="#7EC7EC"/><ellipse cx="24" cy="17" rx="15" ry="4" fill="#E0F2FE"/><path d="M10 27q14 5 28 0M10 34q14 5 28 0M18 8h12v4H18z" fill="none"/></g>}
-  </svg>;
+  return <span aria-hidden="true" className="aw-price-art" style={{backgroundPosition:`${index * 100 / 3}% center`}} />;
 }
 
 /* ───────── PAGE ───────── */
@@ -365,9 +360,9 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         .hero-h{font-family:var(--font-display);font-weight:800;font-size:clamp(2.1rem,5.2vw,4.4rem);line-height:1.07;letter-spacing:-.5px;color:#fff;padding-block:.04em}
         .hero-hi{font-family:'Noto Sans Devanagari',system-ui,sans-serif;font-weight:700;font-size:clamp(1.8rem,5vw,3.4rem);line-height:1.35;color:#fff}
         .hero-acc{color:#A5E0FF}
-        .aw-price-art{transition:transform .18s ease-out}
+        .aw-price-art{display:block;width:40px;height:40px;pointer-events:none;background-image:url('/images/price-card-products-v1.webp');background-size:400% 100%;background-repeat:no-repeat;transition:transform .18s ease-out}
         @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.aw-price-card:hover .aw-price-art{transform:translateY(-2px)}}
-        @media (max-width:359px){.aw-price-art{width:26px;height:26px}}
+        @media (min-width:1024px) and (max-width:1279px){.aw-price-art{width:26px;height:26px}}
         @media (prefers-reduced-motion:reduce){.aw-price-art{transition:none}}
         .hero-sub{font-size:clamp(.95rem,1.8vw,1.15rem);line-height:1.65;color:#F1F8FF;max-width:34rem}
         .hero-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:5px 14px;border-radius:99px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.32);font-size:11px;font-weight:700;color:#FFFFFF;margin-bottom:18px}
@@ -475,7 +470,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                       [displayPrice(currentTank), 'Tank cleaning from'],
                     ].map(([v, l], index) => (
                       <div key={l} className="aw-price-card min-w-0 rounded-xl border border-white/25 bg-white/[0.12] px-4 py-3">
-                        <div className={`flex min-h-7 items-center whitespace-nowrap font-black text-white ${!pricingReady && l !== 'Price lock on plans' ? 'text-sm' : 'text-xl'}`}><span className="min-w-0">{v}</span>{(pricingReady || index === 2) && <span className="ml-auto hidden shrink-0 min-[360px]:inline-flex"><PriceCardArt index={index}/></span>}</div>
+                        <div className={`flex min-h-7 items-center whitespace-nowrap font-black text-white ${!pricingReady && l !== 'Price lock on plans' ? 'text-sm' : 'text-xl'} relative`}><span className="relative z-10 min-w-0">{v}</span>{(pricingReady || index === 2) && v.length <= 5 && <span className="pointer-events-none absolute -right-1 -top-2 hidden min-[360px]:block"><PriceCardArt index={index}/></span>}</div>
                         <div className="mt-1 text-xs text-blue-50">{l}</div>
                       </div>
                     ))}

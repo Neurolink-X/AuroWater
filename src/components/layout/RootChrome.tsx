@@ -1,9 +1,9 @@
 'use client';
 
 import React from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
+import Link, { useLinkStatus } from 'next/link';
 import { Home, LayoutGrid, CalendarPlus, ClipboardList, UserRound } from 'lucide-react';
 
 // Public chrome must not eagerly ship to customer/supplier/technician/admin routes.
@@ -27,8 +27,23 @@ const CHROME_EXCLUDE_PREFIXES = [
   '/register',
 ];
 
+// Next's pending state gives immediate tap feedback without extra timers or a global loader.
+function QuickNavLabel({ label }: { label: string }) {
+  const { pending } = useLinkStatus();
+  return <span aria-live="polite" className={pending ? 'text-blue-700' : undefined}>{pending ? 'Opening…' : label}</span>;
+}
+
 export default function RootChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const warmed = React.useRef(new Map<string, number>());
+  const warmPublicRoute = (href: string) => {
+    if (href === pathname || !['/', '/services', '/book'].includes(href)) return;
+    const now = Date.now();
+    if (now - (warmed.current.get(href) ?? 0) < 30_000) return;
+    warmed.current.set(href, now);
+    try { router.prefetch(href); } catch { /* native Link navigation still works */ }
+  };
   const suppressChrome = CHROME_EXCLUDE_PREFIXES.some((prefix) => pathname?.startsWith(prefix));
 
   if (suppressChrome) {
@@ -58,7 +73,7 @@ export default function RootChrome({ children }: { children: React.ReactNode }) 
           {href:'/book',label:'Book',Icon:CalendarPlus,active:false},
           {href:'/customer/history',label:'Orders',Icon:ClipboardList,active:false},
           {href:'/customer/account',label:'Account',Icon:UserRound,active:false},
-        ].map(({href,label,Icon,active})=><Link key={href} href={href} prefetch={false} aria-current={active?'page':undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold focus-visible:outline-2 focus-visible:outline-blue-700 active:bg-blue-50 ${active?'text-[#0754B8]':'text-slate-600'}`}><Icon size={21} aria-hidden="true"/>{label}</Link>)}
+        ].map(({href,label,Icon,active})=><Link key={href} href={href} prefetch={false} onPointerEnter={()=>warmPublicRoute(href)} onFocus={()=>warmPublicRoute(href)} onTouchStart={()=>warmPublicRoute(href)} aria-current={active?'page':undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold focus-visible:outline-2 focus-visible:outline-blue-700 active:bg-blue-50 ${active?'text-[#0754B8]':'text-slate-600'}`}><Icon size={21} aria-hidden="true"/><QuickNavLabel label={label}/></Link>)}
       </nav>}
     </div>
   );
