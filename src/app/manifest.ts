@@ -1,18 +1,9 @@
 import type { MetadataRoute } from 'next';
+import { LAUNCH_NAME, LAUNCH_ICONS } from '@/lib/pwa/launch-assets';
 
-import { BRAND, LIVE_CITIES } from '@/app/(public)/services/services-data';
+import { LIVE_CITIES } from '@/app/(public)/services/services-data';
 
-/**
- * src/app/manifest.ts
- *
- * Android builds its native splash screen from:
- *   background_color + the 512px icon + the app name.
- * It must match the in-app splash in layout.tsx (#F8FAFC) and the
- * viewport themeColor, or you see a colour jump while the app opens.
- *
- * Brand name and cities come from services-data.ts, so the app name,
- * the website titles and this file can never disagree.
- */
+// Keep native launch background consistent with the page and viewport.
 const BRAND_LIGHT = '#F8FAFC';
 
 // "Kanpur, Lucknow and Gorakhpur"
@@ -43,8 +34,8 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     // Keep this value unchanged: browsers use it to recognise the installed app.
     id: '/?source=pwa',
-    name: `${BRAND} – Water Delivered. Water Problems Solved.`,
-    short_name: BRAND,
+    name: LAUNCH_NAME,
+    short_name: LAUNCH_NAME,
     description: `Water delivered. Water problems solved. Book 20L water delivery and home water services in supported areas of ${CITIES_AND}. Check availability before booking.`,
     lang: 'en-IN',
     dir: 'ltr',
@@ -56,7 +47,7 @@ export default function manifest(): MetadataRoute.Manifest {
     // 'portrait' (not 'portrait-primary') also allows an upside-down phone and does not trap tablet users
     orientation: 'portrait',
 
-    // Same colour as the in-app splash = no flash between the two screens
+    // Match native launch artwork and page background.
     background_color: BRAND_LIGHT,
     theme_color: BRAND_LIGHT,
 
@@ -70,120 +61,6 @@ export default function manifest(): MetadataRoute.Manifest {
       shortcut('All Services', 'Services', 'See every water and home service', '/services'),
     ],
 
-    icons: [
-      { src: '/icons/icon-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-      { src: '/icons/icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-      { src: '/icons/icon-maskable-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-      { src: '/icons/icon-maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-    ],
+    icons: LAUNCH_ICONS,
   };
 }
-
-
-
-
-
-
-
-
-
-
-
-
-// import type { MetadataRoute } from 'next';
-
-// /**
-//  * src/app/manifest.ts
-//  *
-//  * Android builds its native splash screen from:
-//  *   background_color + the 512px icon + the app name.
-//  * It must match the in-app splash in layout.tsx (#F8FAFC) and the
-//  * viewport themeColor, or you see a colour jump while the app opens.
-//  */
-// const BRAND_LIGHT = '#F8FAFC';
-
-// export default function manifest(): MetadataRoute.Manifest {
-//   return {
-//     id: '/?source=pwa',
-//     name: 'AuroTap – Fresh Water Delivery in UP',
-//     short_name: 'AuroTap',
-//     description:
-//       'Order 20L water cans and request plumbing, RO purifier repair, pump service and water tank cleaning in eligible areas of Kanpur, Lucknow and Gorakhpur.',
-//     lang: 'en-IN',
-//     dir: 'ltr',
-
-//     start_url: '/?source=pwa',
-//     scope: '/',
-//     display: 'standalone',
-//     display_override: ['standalone', 'minimal-ui'],
-//     orientation: 'portrait-primary',
-
-//     // Same colour as the in-app splash = no flash between the two screens
-//     background_color: BRAND_LIGHT,
-//     theme_color: BRAND_LIGHT,
-
-//     categories: ['shopping', 'lifestyle', 'utilities', 'business'],
-//     prefer_related_applications: false,
-
-//     shortcuts: [
-//       {
-//         name: 'Book Water Delivery',
-//         short_name: 'Book',
-//         description: 'Order fresh water now',
-//         url: '/book?source=shortcut',
-//         icons: [
-//           {
-//             src: '/icons/icon-192x192.png',
-//             sizes: '192x192',
-//             type: 'image/png',
-//           },
-//         ],
-//       },
-//     ],
-
-//     icons: [
-//       {
-//         src: '/icons/icon-192x192.png',
-//         sizes: '192x192',
-//         type: 'image/png',
-//         purpose: 'any',
-//       },
-//       {
-//         src: '/icons/icon-512x512.png',
-//         sizes: '512x512',
-//         type: 'image/png',
-//         purpose: 'any',
-//       },
-//       {
-//         src: '/icons/icon-maskable-192x192.png',
-//         sizes: '192x192',
-//         type: 'image/png',
-//         purpose: 'maskable',
-//       },
-//       {
-//         src: '/icons/icon-maskable-512x512.png',
-//         sizes: '512x512',
-//         type: 'image/png',
-//         purpose: 'maskable',
-//       },
-//     ],
-//   };
-// }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
