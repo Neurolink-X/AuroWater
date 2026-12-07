@@ -13,9 +13,20 @@ export function weeklyUpdateTitle(post: { slug: string; title: string; category:
   return 'Water insights: week of ' + new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(week);
 }
 
+// Each story keeps its actual article-section anchor, even when a non-news
+// introduction or invalid source is skipped. Do not generate or rewrite facts.
+export function weeklyUpdateStories(post: { sections: ReadonlyArray<{ heading: string; paragraphs: readonly string[] }> }) {
+  return post.sections.flatMap((section, index) => {
+    const title = section.heading.trim();
+    if (!title || !section.paragraphs.some(p => p.startsWith('Source: ') && newsSourceLink(p.slice(8)) !== null)) return [];
+    const attribution = section.paragraphs.find(p => p.startsWith('Publisher: '));
+    const match = attribution && /^Publisher: (.+?)\. Source date: (\d{4}-\d{2}-\d{2})\./.exec(attribution);
+    return [{ title, sectionId: 'section-' + (index + 1), publisher: match?.[1] ?? '', sourceDate: match?.[2] ?? '' }];
+  }).slice(0, 3);
+}
+
 export function weeklyUpdateHeadlines(post: { sections: ReadonlyArray<{ heading: string; paragraphs: readonly string[] }> }): string[] {
-  return post.sections.filter(section => section.paragraphs.some(p => p.startsWith('Source: ') && newsSourceLink(p.slice(8)) !== null))
-    .map(section => section.heading).filter(Boolean).slice(0, 3);
+  return weeklyUpdateStories(post).map(story => story.title);
 }
 export const DAY_MS = 86_400_000;
 const IST_MS = 330 * 60_000;
