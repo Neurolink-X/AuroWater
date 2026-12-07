@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { authEmailOrigin } from '@/lib/auth/email-origin';
 
 import {
   jsonErr,
@@ -124,6 +125,7 @@ export async function POST(
     await sb.auth.resend({
       type: 'signup',
       email,
+      options:{emailRedirectTo:authEmailOrigin()+'/auth/callback'},
     });
 
   /*

@@ -16,6 +16,7 @@ export default function AuthPkceBridge() {
     if (typeof window === 'undefined') return;
     if (pathname?.startsWith('/auth/callback')) return;
     if (pathname?.startsWith('/auth/update-password')) return;
+    if (pathname === '/auth/email') return;
 
     const url = new URL(window.location.href);
     const code = url.searchParams.get('code');

@@ -1,4 +1,5 @@
 import { timingSafeEqual } from 'crypto';
+import { authEmailOrigin } from '@/lib/auth/email-origin';
 import { NextRequest } from 'next/server';
 
 import {
@@ -510,6 +511,7 @@ export async function POST(
       email,
       password,
       options: {
+        emailRedirectTo:authEmailOrigin()+'/auth/callback',
         data: userMeta,
       },
     });
