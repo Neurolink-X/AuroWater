@@ -33,3 +33,28 @@ test('service glyphs and mobile account shortcuts keep the existing service and 
  assert.match(header,/isCustomer && <Link href="\/customer\/addresses"/);
  assert.match(header,/onClick=\{\(\) => void signOut\(\)\}/);
 });
+
+test('drawer keeps all descriptions in customer-priority order without extra decorative icons or requests',()=>{
+ const definition=header.match(/const DRAWER_LINKS = \[([\s\S]*?)\];/)?.[1] ?? '';
+ const keys=[...definition.matchAll(/NAV_LINKS\.(\w+)/g)].map(m=>m[1]);
+ assert.deepEqual(keys,['allServices','pricing','howItWorks','technicians','contact','blog','about','partner']);
+ for(const href of ['/services','/pricing','/how-it-works','/technicians','/contact','/blog','/about','/register/pro']){
+  assert.ok(header.includes("href: '"+href+"', hint: '"));
+ }
+ const nav=header.slice(header.indexOf('<nav aria-label="Mobile">'),header.indexOf('</nav>',header.indexOf('<nav aria-label="Mobile">')));
+ assert.match(nav,/DRAWER_LINKS\.map/);
+ assert.match(nav,/\{link\.hint\}/);
+ assert.match(nav,/min-h-\[52px\]/);
+ assert.match(nav,/break-words/);
+ assert.match(nav,/prefetch=\{false\}/);
+ assert.match(nav,/onClick=\{\(\) => setMobileOpen\(false\)\}/);
+ assert.equal((nav.match(/<ArrowRight/g)||[]).length,1);
+});
+test('identity card identifies the user and labels the actual role-aware destination',()=>{
+ const card=header.slice(header.indexOf('href={isCustomer ? "/customer/account" : dashboardHref}'),header.indexOf('{activeOrder ?',header.indexOf('href={isCustomer ? "/customer/account" : dashboardHref}')));
+ assert.match(card,/\{displayName\}/);
+ assert.match(card,/isCustomer \? 'My account' : 'Dashboard'/);
+ assert.match(card,/\{user\.email\}/);
+ assert.match(card,/prefetch=\{false\}/);
+ assert.match(header,/min-\[320px\]:grid-cols-2/);
+});
