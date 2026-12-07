@@ -1020,17 +1020,14 @@ export default function Header() {
         {/* Sticky footer actions */}
         <div className="shrink-0 border-t border-white/10 bg-[#0A1628] px-4 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-2">
           {!hydrated ? null : isLoggedIn ? (
-            <>
-
-              <button
-                type="button"
-                onClick={() => void signOut()}
-                disabled={signingOut}
-                className="block min-h-11 w-full rounded-xl text-center text-sm font-semibold text-rose-300 transition-colors hover:bg-rose-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 disabled:opacity-60"
-              >
-                {signingOut ? 'Signing out…' : 'Sign out'}
-              </button>
-            </>
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              disabled={signingOut}
+              className="block min-h-11 w-full rounded-xl text-center text-sm font-semibold text-rose-300 transition-colors hover:bg-rose-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 disabled:opacity-60"
+            >
+              {signingOut ? 'Signing out…' : 'Sign out'}
+            </button>
           ) : (
             <div className="grid grid-cols-2 gap-2">
               <Link
