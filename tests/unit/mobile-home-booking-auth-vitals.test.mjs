@@ -9,9 +9,9 @@ const page = readFileSync('src/app/(public)/page.tsx', 'utf8');
 test('mobile homepage paints the existing hero before animation hydration', () => {
   assert.match(home, /@media\s*\(max-width:639px\)/);
   assert.match(home, /\.aw-hero-copy,\.aw-hero-visual\{opacity:1!important;transform:none!important\}/);
-  assert.match(home, /className="aw-hero-copy"\s+initial=/);
-  assert.match(home, /className="aw-hero-visual flex flex-col gap-4"\s+initial=/);
-  assert.match(home, /transition=\{\{ duration: 0\.7 \}\}/);
+  assert.match(home, /<div className="aw-hero-copy">/);
+  assert.match(home, /<div className="aw-hero-visual flex flex-col gap-4">/);
+  assert.doesNotMatch(home, /import[^\n]+framer-motion/);
 });
 
 test('mobile hero keeps a stable single-line height while live price is verified', () => {
@@ -43,12 +43,13 @@ test('SEO, images, public chrome and booking intents remain intact', () => {
     assert.ok(home.includes(intent), 'Missing booking intent: ' + intent);
   }
   for (const asset of [
-    'https://images.unsplash.com/photo-1739528660620-89a665b3a4db',
+    '/images/water_can.webp',
     '/Friendly Kitchen Water Service Team.png',
     '/mentinence image.png',
   ]) assert.ok(home.includes(asset), 'Missing hero image: ' + asset);
   assert.match(home, /<h1 className="mb-6">/);
-  assert.match(page, /<HomeClient initialCities=\{cities\}\s*\/>/);
+  assert.match(page, /<HomeClient initialCities=\{\[\]\}\s*\/>/);
+  assert.match(page, /<CityStructuredData \/>/);
   assert.match(page, /application\/ld\+json/);
   assert.match(shell, /<Header \/>/);
   assert.match(shell, /<Footer \/>/);

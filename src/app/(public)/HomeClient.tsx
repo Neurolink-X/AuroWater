@@ -5,7 +5,6 @@ import Link from 'next/link';
 import BookingIntentLink from '@/components/navigation/BookingIntentLink';
 import Image from 'next/image';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { TRUST_REVIEWS } from '@/lib/trust-reviews';
 import { useSettings } from '@/hooks/useSettings';
 import { PRICING, ORDER_FEES, FAQS, MAX_LOCK_MONTHS, planForQty } from '@/lib/marketing-pricing';
@@ -206,28 +205,52 @@ function PricingSection({ normal, chilled, deliveryFee, plumberFee, tankFee }: {
   );
 }
 
+function PriceCardArt({ index }: { index: number }) {
+  return <svg aria-hidden="true" focusable="false" viewBox="0 0 48 48" className="aw-price-art h-9 w-9 shrink-0">
+    {index < 2 ? <g stroke="#BDEBFF" strokeWidth="1.5" strokeLinejoin="round">
+      <path d="M19 4h10v6H19z" fill="#E0F2FE"/><path d="M19 10v5c-7 2-10 6-10 10v14c0 3 2 5 5 5h20c3 0 5-2 5-5V25c0-4-3-8-10-10v-5z" fill="#248DDA"/>
+      <path d="M10 24h28M10 37h28" opacity=".8"/><rect x="13" y="27" width="22" height="8" rx="2" fill="#E0F2FE"/>
+      {index === 1 && <path d="M40 3v12m-6-6h12m-10-4 8 8m0-8-8 8" stroke="white" strokeLinecap="round"/>}
+    </g> : index === 2 ? <g fill="none" stroke="#D5F3FF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="10" width="36" height="33" rx="5" fill="#1874C2"/><path d="M15 5v10M33 5v10M7 20h34m-24 9 5 5 9-10"/></g> : <g stroke="#D5F3FF" strokeWidth="1.5"><path d="M12 12h24l3 5v21c0 4-7 6-15 6S9 42 9 38V17z" fill="#7EC7EC"/><ellipse cx="24" cy="17" rx="15" ry="4" fill="#E0F2FE"/><path d="M10 27q14 5 28 0M10 34q14 5 28 0M18 8h12v4H18z" fill="none"/></g>}
+  </svg>;
+}
+
 /* ───────── PAGE ───────── */
 export default function HomeClient({ initialCities }: { initialCities: City[] }) {
   const [directoryCities, setDirectoryCities] = useState<City[]>(initialCities);
+  const [directoryState, setDirectoryState] = useState<'loading' | 'ready' | 'error'>(initialCities.length ? 'ready' : 'loading');
   const LIVE_CITIES = directoryCities.filter(city => city.status === 'active');
   const PILOT_CITIES = directoryCities.filter(city => city.status === 'coming_soon');
   const PIN_CITIES = directoryCities.filter(city => city.status === 'waitlist');
   const LIVE_CITY_NAMES = LIVE_CITIES.map(city => city.name).join(', ') || 'supported areas';
   const PIN_CITY_NAMES = PILOT_CITIES.map(city => city.name).join(', ');
+  let coverageMessage = `Active cities: ${LIVE_CITY_NAMES}. Check your exact PIN and service before placing an order.`;
+  if (directoryState === 'loading') coverageMessage = 'Checking current city coverage…';
+  if (directoryState === 'error') coverageMessage = 'City coverage is temporarily unavailable. Check your exact address during booking.';
 
   useEffect(() => {
     let active = true;
-    const controller = new AbortController();
+    let pending: AbortController | null = null;
     const refresh = () => {
+      if (pending) return;
+      const controller = new AbortController();
+      pending = controller;
+      const timeout = window.setTimeout(() => controller.abort(), 8_000);
       void fetch('/api/cities', { cache: 'no-store', signal: controller.signal })
         .then(async response => { if (!response.ok) throw new Error('City directory unavailable'); return response.json() as Promise<City[]>; })
-        .then(rows => { if (active) setDirectoryCities(Array.isArray(rows) ? rows : []); })
-        .catch(() => { if (active && !controller.signal.aborted) setDirectoryCities([]); });
+        .then(rows => {
+          if (!Array.isArray(rows)) throw new Error('Invalid city directory');
+          if (active) { setDirectoryCities(rows); setDirectoryState('ready'); }
+        })
+        .catch(() => { if (active) { setDirectoryCities([]); setDirectoryState('error'); } })
+        .finally(() => { window.clearTimeout(timeout); pending = null; });
     };
+    // Do not wait for a focus event after removing the server-side startup wait.
+    refresh();
     const onFocus = () => { if (document.visibilityState === 'visible') refresh(); };
     window.addEventListener('focus', onFocus);
     window.addEventListener('online', onFocus);
-    return () => { active = false; controller.abort(); window.removeEventListener('focus', onFocus); window.removeEventListener('online', onFocus); };
+    return () => { active = false; pending?.abort(); window.removeEventListener('focus', onFocus); window.removeEventListener('online', onFocus); };
   }, []);
   // BookingIntentLink preserves Next.js viewport/intent prefetch. Avoid an extra
   // homepage-wide speculative /book request during slow-4G first paint.
@@ -295,14 +318,16 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
 
   useEffect(() => {
     let off = false;
-    (async () => {
+    const controller = new AbortController();
+    const load = async () => {
       try {
-        const res = await fetch('/api/founding-members', { cache: 'no-store' });
+        const res = await fetch('/api/founding-members', { cache: 'no-store', signal:controller.signal });
         const json = (await res.json()) as { success: boolean; data: { count: number } };
-        if (!off && json?.success) setFounding(json.data);
-      } catch { /* silent */ }
-    })();
-    return () => { off = true; };
+        if (!off && json?.success) setFounding(current => current ?? json.data);
+      } catch { /* noncritical section */ }
+    };
+    const timer = window.setTimeout(() => void load(), 1200);
+    return () => { off = true; window.clearTimeout(timer); controller.abort(); };
   }, []);
 
   const claimed = Math.min(founding?.count ?? 0, 100);
@@ -340,6 +365,10 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         .hero-h{font-family:var(--font-display);font-weight:800;font-size:clamp(2.1rem,5.2vw,4.4rem);line-height:1.07;letter-spacing:-.5px;color:#fff;padding-block:.04em}
         .hero-hi{font-family:'Noto Sans Devanagari',system-ui,sans-serif;font-weight:700;font-size:clamp(1.8rem,5vw,3.4rem);line-height:1.35;color:#fff}
         .hero-acc{color:#A5E0FF}
+        .aw-price-art{transition:transform .18s ease-out}
+        @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.aw-price-card:hover .aw-price-art{transform:translateY(-2px)}}
+        @media (max-width:359px){.aw-price-art{width:26px;height:26px}}
+        @media (prefers-reduced-motion:reduce){.aw-price-art{transition:none}}
         .hero-sub{font-size:clamp(.95rem,1.8vw,1.15rem);line-height:1.65;color:#F1F8FF;max-width:34rem}
         .hero-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:5px 14px;border-radius:99px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.32);font-size:11px;font-weight:700;color:#FFFFFF;margin-bottom:18px}
         @keyframes aw-mql{from{transform:translateX(0)}to{transform:translateX(-50%)}}
@@ -422,7 +451,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
             <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-10 sm:py-16 lg:py-20 w-full">
               <div className="grid grid-cols-1 lg:grid-cols-[1.1fr,1fr] gap-7 lg:gap-12 items-center">
 
-                <motion.div className="aw-hero-copy" initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7 }}>
+                <div className="aw-hero-copy">
                   <div className="hero-eyebrow"><span className="aw-live" aria-hidden="true" />Check live coverage in {LIVE_CITY_NAMES}</div>
                   <h1 className="mb-6">
                     <span className="hero-hi block">शुद्ध पानी। <span className="hero-acc">सीधे आपके दरवाज़े तक।</span></span>
@@ -444,26 +473,26 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                       [displayPrice(currentChilled), 'Chilled RO · 20L'],
                       [`${MAX_LOCK}mo`, 'Price lock on plans'],
                       [displayPrice(currentTank), 'Tank cleaning from'],
-                    ].map(([v, l]) => (
-                      <div key={l} className="rounded-xl border border-white/25 bg-white/[0.12] px-4 py-3">
-                        <div className={`flex min-h-7 items-center whitespace-nowrap font-black text-white ${!pricingReady && l !== 'Price lock on plans' ? 'text-sm' : 'text-xl'}`}>{v}</div>
+                    ].map(([v, l], index) => (
+                      <div key={l} className="aw-price-card min-w-0 rounded-xl border border-white/25 bg-white/[0.12] px-4 py-3">
+                        <div className={`flex min-h-7 items-center whitespace-nowrap font-black text-white ${!pricingReady && l !== 'Price lock on plans' ? 'text-sm' : 'text-xl'}`}><span className="min-w-0">{v}</span>{(pricingReady || index === 2) && <span className="ml-auto hidden shrink-0 min-[360px]:inline-flex"><PriceCardArt index={index}/></span>}</div>
                         <div className="mt-1 text-xs text-blue-50">{l}</div>
                       </div>
                     ))}
                   </div>
                   <p className="mt-4 text-xs text-blue-100">Cash + UPI where available · Hindi &amp; English support</p>
-                </motion.div>
+                </div>
 
-                <motion.div className="aw-hero-visual flex flex-col gap-4" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15, duration: 0.7 }}>
+                <div className="aw-hero-visual flex flex-col gap-4">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {[
-                      { src: 'https://images.unsplash.com/photo-1739528660620-89a665b3a4db?auto=format&fit=crop&w=1000&q=80', alt: 'Clean 20 litre RO drinking water dispenser for home delivery', tag: '20L RO cans', priority: true },
+                      { src: '/images/water_can.webp', alt: 'Clean 20 litre RO drinking water dispenser for home delivery', tag: '20L RO cans', priority: false },
                       { src: '/Friendly Kitchen Water Service Team.png', alt: 'Illustrative scene of a water can being delivered at a doorstep', tag: 'How delivery works', priority: false },
                       { src: '/mentinence image.png', alt: 'Illustrative plumbing and tank-care scene', tag: 'Plumbing & tanks', priority: false },
                     ].map(im => (
                       <figure key={im.tag} className="relative overflow-hidden rounded-2xl border border-white/25 bg-white/[0.12]">
                         <div className="relative aspect-[4/3] w-full">
-                          <Image src={im.src} alt={im.alt} fill priority={im.priority} sizes="(max-width:640px) 100vw, 18vw" className="object-cover" />
+                          <Image src={im.src} alt={im.alt} fill priority={im.priority} sizes="(max-width:639px) 100vw, (max-width:1023px) 31vw, 16vw" className="object-cover" />
                         </div>
                         <figcaption className="px-3 py-2 text-xs font-semibold text-white">{im.tag}</figcaption>
                       </figure>
@@ -479,7 +508,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                     </ul>
                     <Link href="#pricing" className="mt-4 inline-block text-sm font-bold text-white underline-offset-4 hover:underline">Calculate your savings →</Link>
                   </div>
-                </motion.div>
+                </div>
               </div>
             </div>
           </div>
@@ -545,8 +574,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                 <button key={x.title} type="button" role="tab" aria-selected={svc === i} onClick={() => setSvc(i)} className={`aw-tab ${svc === i ? 'active' : ''}`}>{x.icon} {x.title}</button>
               ))}
             </div>
-            <AnimatePresence mode="sync">
-              <motion.div key={svc} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.12 }} className="aw-glass max-w-3xl mx-auto p-8 sm:p-10" role="tabpanel">
+              <div key={svc} className="aw-glass max-w-3xl mx-auto p-8 sm:p-10" role="tabpanel">
                 <div className="flex flex-col sm:flex-row items-start gap-6">
                   <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl flex-shrink-0" style={{ background: `${s.accent}22`, border: `1.5px solid ${s.accent}55` }}>{s.icon}</div>
                   <div className="flex-1">
@@ -561,8 +589,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                     <BookingIntentLink href={s.href} className="aw-btn px-7 py-3 text-sm">{s.cta} →</BookingIntentLink>
                   </div>
                 </div>
-              </motion.div>
-            </AnimatePresence>
+              </div>
           </div>
         </section>
 
@@ -587,7 +614,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
           <div className="max-w-6xl mx-auto px-5 sm:px-8">
             <div className="text-center mb-10">
               <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Water delivery, plumber &amp; tank cleaning near you</h2>
-              <p className="mt-2 text-slate-600 text-sm max-w-2xl mx-auto">Active cities: {LIVE_CITY_NAMES}. Check your exact PIN and service before placing an order.</p>
+              <p className="mt-2 text-slate-600 text-sm max-w-2xl mx-auto" role="status">{coverageMessage}</p>
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {LIVE_CITIES.map(c => (
@@ -623,7 +650,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                 </div>
               ))}
             </div>
-            <p className="mt-6 text-center text-xs text-slate-500">Not listed? Request your area: {directoryCities.length} cities in the directory.</p>
+            <p className="mt-6 text-center text-xs text-slate-500">{directoryState === 'ready' ? `Not listed? Request your area: ${directoryCities.length} cities in the directory.` : <Link href="/service-areas" className="underline">Check coverage or request your area →</Link>}</p>
           </div>
         </section>
 
@@ -784,9 +811,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                   <input id="f-phone" type="tel" value={phone} onChange={e => setPhone(e.target.value)} className="aw-input" placeholder="10-digit Indian mobile" autoComplete="tel" inputMode="tel" required />
                 </div>
                 <button type="submit" disabled={busy} className="aw-btn w-full justify-center py-3.5 text-sm" style={{ borderRadius: 14 }}>{busy ? '⏳ Saving…' : 'Join the first 100 →'}</button>
-                <AnimatePresence>
-                  {msg && <motion.p key="m" role="status" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className={`text-sm text-center font-medium ${msg.includes('Welcome') ? 'text-emerald-700' : 'text-red-700'}`}>{msg}</motion.p>}
-                </AnimatePresence>
+                  {msg && <p key="m" role="status" className={`text-sm text-center font-medium ${msg.includes('Welcome') ? 'text-emerald-700' : 'text-red-700'}`}>{msg}</p>}
               </form>
             </div>
           </div>
@@ -829,3 +854,4 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
     </>
   );
 }
+

@@ -84,6 +84,7 @@ export default function WhatsAppFAB() {
   const pathname = usePathname() ?? '/';
   // The booking page has a fixed bottom bar (total + Continue); lift the button above it.
   const onBooking = pathname.startsWith('/book');
+  const onPublicBottomNav = pathname === '/' || pathname === '/services' || pathname.startsWith('/services/');
 
   const [minutes, setMinutes] = useState<number | null>(null);
   const [scrolledAway, setScrolledAway] = useState(false);
@@ -174,7 +175,7 @@ export default function WhatsAppFAB() {
         'transition-all duration-300 ease-out motion-reduce:transition-none',
         onBooking
           ? 'bottom-[calc(6.25rem+env(safe-area-inset-bottom))] sm:bottom-24'
-          : 'bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-6',
+          : onPublicBottomNav ? 'bottom-[calc(5rem+env(safe-area-inset-bottom))] md:bottom-6' : 'bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-6',
         hidden ? 'pointer-events-none translate-y-6 opacity-0' : 'translate-y-0 opacity-100',
       ].join(' ')}
       aria-hidden={hidden || undefined}
