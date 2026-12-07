@@ -17,10 +17,10 @@ test('mobile homepage paints the existing hero before animation hydration', () =
 test('mobile hero keeps a stable single-line height while live price is verified', () => {
   assert.ok(home.includes('.hero-price-line{font-size:clamp(1.25rem,6.85vw,2.6rem)'));
   assert.ok(home.includes('className="hero-h hero-price-line block mt-2"'));
-  assert.ok(home.includes("RO Water from{' '}"));
+  assert.ok(home.includes("pricingReady ? 'RO Water from ' : 'RO Water '"));
   assert.ok(home.includes('aria-live="polite"'));
-  assert.ok(home.includes('Loading live price'));
-  assert.ok(home.includes("pricingReady ? `${displayPrice(currentNormal)},` :"));
+  assert.ok(home.includes("pricingReady ? displayPrice(currentNormal) : 'Delivery'"));
+  assert.doesNotMatch(home, /aria-label="Loading live price"/);
   assert.ok(!home.includes("pricingReady ? 'hero-price-line' : ''"));
   assert.ok(!home.includes('className="block whitespace-nowrap sm:inline">{displayPrice(currentNormal)}'));
   assert.match(home, /flex min-h-7 items-center whitespace-nowrap/);
@@ -47,7 +47,7 @@ test('SEO, images, public chrome and booking intents remain intact', () => {
     '/Friendly Kitchen Water Service Team.png',
     '/mentinence image.png',
   ]) assert.ok(home.includes(asset), 'Missing hero image: ' + asset);
-  assert.match(home, /<h1 className="mb-6">/);
+  assert.match(home, /<h1 className="mb-4 sm:mb-6">/);
   assert.match(page, /<HomeClient initialCities=\{\[\]\}\s*\/>/);
   assert.match(page, /<CityStructuredData \/>/);
   assert.match(page, /application\/ld\+json/);
