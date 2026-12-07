@@ -21,3 +21,13 @@ test('branded email interstitial does not auto-consume one-time token',()=>{
  assert.match(read('src/components/auth/AuthPkceBridge.tsx'),/pathname === '\/auth\/email'/);
  assert.match(read('src/app/auth/callback/route.ts'),/type === 'signup' && user\.email/);
 });
+
+test('password recovery keeps accessible fallback URL and explicit security guidance on the branded interstitial',()=>{
+ const html=read('supabase/templates/recovery.html');
+ const url='https://aurotap.in/auth/email?token_hash={{ .TokenHash }}&amp;type=recovery';
+ assert.equal(html.split('href="'+url+'"').length-1,2);
+ assert.match(html,/copy and paste this link/);
+ assert.match(html,/Your password will not change unless you complete the reset/);
+ assert.match(html,/name="color-scheme" content="light"/);
+ assert.match(html,/If you did not request it, you can ignore this email/);
+});
