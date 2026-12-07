@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import ServiceGlyph from '@/components/navigation/ServiceGlyph';
+import MenuGlyph from '@/components/navigation/MenuGlyph';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   useCallback,
@@ -23,14 +24,14 @@ import { triggerInstall, useInstall, type Platform } from '@/lib/pwa/install';
 
 /** "Services" is rendered separately (link + quick-book menu). */
 const NAV_LINKS = {
-  allServices: { label: 'All services', href: '/services', hint: 'Everything we offer' },
-  pricing: { label: 'Pricing', href: '/pricing', hint: 'Clear, upfront rates' },
-  howItWorks: { label: 'How it works', href: '/how-it-works', hint: 'Order in three steps' },
-  technicians: { label: 'Technicians', href: '/technicians', hint: 'Verified service professionals' },
-  contact: { label: 'Contact', href: '/contact', hint: 'Talk to our team' },
-  blog: { label: 'Blog & Guides', href: '/blog', hint: 'Water delivery and home care advice' },
-  about: { label: 'About', href: '/about', hint: 'Who we are' },
-  partner: { label: 'Become a partner', href: '/register/pro', hint: 'Supplier and technician signup' },
+  allServices: { label: 'All services', href: '/services', hint: 'Everything we offer', glyph: 'allServices' },
+  pricing: { label: 'Pricing', href: '/pricing', hint: 'Clear, upfront rates', glyph: 'pricing' },
+  howItWorks: { label: 'How it works', href: '/how-it-works', hint: 'Order in three steps', glyph: 'howItWorks' },
+  technicians: { label: 'Technicians', href: '/technicians', hint: 'Verified service professionals', glyph: 'technicians' },
+  contact: { label: 'Contact', href: '/contact', hint: 'Talk to our team', glyph: 'contact' },
+  blog: { label: 'Blog & Guides', href: '/blog', hint: 'Water delivery and home care advice', glyph: 'blog' },
+  about: { label: 'About', href: '/about', hint: 'Who we are', glyph: 'about' },
+  partner: { label: 'Become a partner', href: '/register/pro', hint: 'Supplier and technician signup', glyph: 'partner' },
 } as const;
 
 // Static navigation data: no per-render sorting, requests or duplicate route definitions.
@@ -997,10 +998,11 @@ export default function Header() {
                       prefetch={false}
                       aria-current={active ? 'page' : undefined}
                       onClick={() => setMobileOpen(false)}
-                      className={`flex min-h-[52px] min-w-0 items-center justify-between gap-3 px-3 py-2.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-400 sm:px-4 ${
+                      className={`flex min-h-[52px] min-w-0 items-center gap-2.5 px-3 py-2.5 sm:gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-400 sm:px-4 ${
                         active ? 'bg-cyan-500/10' : 'hover:bg-white/5'
                       }`}
                     >
+                      <MenuGlyph name={link.glyph} className={`h-5 w-5 shrink-0 ${active ? 'text-cyan-300' : 'text-sky-200'}`} />
                       <span className="min-w-0 flex-1">
                         <span className={`block break-words text-sm font-semibold leading-snug ${active ? 'text-cyan-300' : 'text-white'}`}>
                           {link.label}
