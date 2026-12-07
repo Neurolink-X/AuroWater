@@ -38,6 +38,7 @@ import { createClient } from '@/utils/supabase/client';
 import { referralReturnPath } from '@/lib/referrals/invite-paths';
 import GoogleAuthButton from '@/components/auth/GoogleAuthButton';
 import { googleUiEnabled } from '@/lib/auth/google-customer';
+import { bookingReturnPath, resumeGuestBooking } from '@/lib/auth/booking-handoff';
 
 /* -------------------------------------------------------------------------- */
 /* Validation                                                                 */
@@ -346,8 +347,9 @@ function LoginPageInner() {
           ? sanitized : '/')
         : (sanitized && (sanitized.startsWith(`/${role}/`) || sanitized === `/${role}`)
           ? sanitized : dashboardFor(role));
-
-router.replace(destination);
+ 
+      if (role === 'customer') resumeGuestBooking(result.profile.id,destination);
+      router.replace(destination);
       
     } catch (error: unknown) {
       let message =
@@ -826,7 +828,7 @@ router.replace(destination);
                   <Link
                     href={referralReturnPath(searchParams.get('returnTo'))
                       ? `/auth/register?role=customer&returnTo=${encodeURIComponent(referralReturnPath(searchParams.get('returnTo'))!)}`
-                      : '/auth/register'}
+                      : bookingReturnPath(searchParams.get('returnTo')) ? '/auth/register?role=customer&returnTo='+encodeURIComponent(bookingReturnPath(searchParams.get('returnTo'))!) : '/auth/register'}
                     className="group flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-800 transition hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
                   >
                     Create a free account

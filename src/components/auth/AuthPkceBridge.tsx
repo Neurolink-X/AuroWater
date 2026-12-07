@@ -14,7 +14,7 @@ export default function AuthPkceBridge() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (pathname?.startsWith('/auth/callback')) return;
+    if (pathname?.startsWith('/auth/callback') || pathname === '/auth/google/callback') return;
     if (pathname?.startsWith('/auth/update-password')) return;
     if (pathname === '/auth/email') return;
 

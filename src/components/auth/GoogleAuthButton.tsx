@@ -1,6 +1,7 @@
 'use client';
 import { useRef, useState } from 'react';
 import { createClient } from '@/utils/supabase/client';
+import { safeSessionSet, safeSessionRemove } from '@/lib/storage';
 import { googleOriginAllowed, googleReturnPath, googleUiEnabled } from '@/lib/auth/google-customer';
 
 export default function GoogleAuthButton({ returnTo, disabled=false }: {returnTo?: string | null; disabled?: boolean}) {
@@ -14,12 +15,12 @@ export default function GoogleAuthButton({ returnTo, disabled=false }: {returnTo
     try {
       const origin = new URL(window.location.origin);
       if (!googleOriginAllowed(origin)) throw new Error('Google sign-in is available on the official AuroTap website.');
-      const callback = new URL('/auth/callback', origin);
-      callback.searchParams.set('flow','google');
-      callback.searchParams.set('next',googleReturnPath(returnTo ?? new URLSearchParams(window.location.search).get('returnTo')));
+      const callback = new URL('/auth/google/callback', origin);
+      safeSessionSet('aw_google_return',googleReturnPath(returnTo ?? new URLSearchParams(window.location.search).get('returnTo')));
       const {error: failure} = await createClient().auth.signInWithOAuth({provider:'google',options:{redirectTo:callback.toString(),queryParams:{prompt:'select_account'}}});
       if (failure) throw failure;
     } catch {
+      safeSessionRemove('aw_google_return');
       setError('Google sign-in could not start. Please try again or sign in with email.');
       pending.current=false; setBusy(false);
     }

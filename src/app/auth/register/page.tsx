@@ -17,6 +17,7 @@ import { referralReturnPath } from '@/lib/referrals/invite-paths';
 import { createClient } from '@/utils/supabase/client';
 import GoogleAuthButton from '@/components/auth/GoogleAuthButton';
 import { CUSTOMER_CITIES } from '@/lib/auth/google-customer';
+import { bookingReturnPath, resumeGuestBooking } from '@/lib/auth/booking-handoff';
 
 const SERVICE_CITIES = CUSTOMER_CITIES;
 
@@ -143,6 +144,7 @@ type FieldErrors = Record<string, string>;
 export default function RegisterPage() {
   const router = useRouter();
   const [referralDestination, setReferralDestination] = useState<string | null>(null);
+  const [bookingDestination,setBookingDestination]=useState<string|null>(null);
 
   const [role, setRole] = useState<Role>('customer');
   const [loading, setLoading] = useState(false);
@@ -197,6 +199,7 @@ export default function RegisterPage() {
     const frame = window.requestAnimationFrame(() => {
       setRole(initialRole);
       setReferralDestination(referralReturnPath(new URLSearchParams(window.location.search).get('returnTo')));
+      setBookingDestination(bookingReturnPath(new URLSearchParams(window.location.search).get('returnTo')));
     });
 
     document.title =
@@ -323,7 +326,7 @@ export default function RegisterPage() {
       );
 
       router.replace(
-        `/auth/login?email=${encodeURIComponent(reg.email)}${role === 'customer' && referralDestination ? `&returnTo=${encodeURIComponent(referralDestination)}` : ''}`
+        `/auth/login?email=${encodeURIComponent(reg.email)}${role === 'customer' && referralDestination ? `&returnTo=${encodeURIComponent(referralDestination)}` : role === 'customer' && bookingDestination ? `&returnTo=${encodeURIComponent(bookingDestination)}` : ''}`
       );
 
       return;
@@ -343,6 +346,7 @@ export default function RegisterPage() {
 
     toast.success('Welcome to AuroTap!');
 
+    if(result.profile.role==='customer'&&bookingDestination){resumeGuestBooking(result.profile.id,bookingDestination);router.replace(bookingDestination);return;}
     router.replace(result.profile.role === 'customer' && referralDestination ? referralDestination : destination);
   };
 
@@ -714,7 +718,7 @@ export default function RegisterPage() {
                 />
               </div>
 
-              {role === 'customer' && <GoogleAuthButton disabled={loading}/>}
+              {role === 'customer' && <GoogleAuthButton returnTo={referralDestination??bookingDestination} disabled={loading}/>}
               <form
                 onSubmit={onSubmit}
                 className="mt-7 space-y-5"
@@ -1260,7 +1264,7 @@ export default function RegisterPage() {
                   </p>
 
                   <Link
-                    href={role === 'customer' && referralDestination ? `/auth/login?returnTo=${encodeURIComponent(referralDestination)}` : '/auth/login'}
+                    href={role === 'customer' && referralDestination ? `/auth/login?returnTo=${encodeURIComponent(referralDestination)}` : role==='customer'&&bookingDestination ? '/auth/login?returnTo='+encodeURIComponent(bookingDestination) : '/auth/login'}
                     className="font-black text-emerald-700 hover:text-emerald-800 hover:underline"
                   >
                     Sign in →

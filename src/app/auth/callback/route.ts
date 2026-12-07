@@ -86,7 +86,7 @@ export async function GET(request: NextRequest) {
     type
   );
 
-  const googleFlow = requestUrl.searchParams.get('flow') === 'google';
+  const googleFlow = requestUrl.pathname === '/auth/google/callback' || requestUrl.searchParams.get('flow') === 'google';
   const brandedEmailFlow = requestUrl.searchParams.get('flow') === 'email';
   const redirectOrigin = (googleFlow || brandedEmailFlow) && googleOriginAllowed(requestUrl) ? requestUrl.origin : getRedirectOrigin(requestUrl);
   const loginUrl = new URL('/auth/login', redirectOrigin);
@@ -146,7 +146,10 @@ setAll(cookies: CookieToSet[]) {
       token_hash: tokenHash,
     });
     exchangedToken = data.session?.access_token ?? '';
-    authError = error?.message ?? (!data.session ? 'No new session returned' : null);
+    authError = error?.message ?? (!data.session && type !== 'email_change' ? 'No new session returned' : null);
+    if (brandedEmailFlow && type === 'email_change' && !error && !data.session) {
+      return NextResponse.redirect(new URL('/auth/email?status=email-change-pending',redirectOrigin));
+    }
   } else {
     authError = 'Missing authentication code or token.';
   }
@@ -223,7 +226,7 @@ setAll(cookies: CookieToSet[]) {
       if (!googleServerEnabled() || !googleClaims(exchangedToken).hook || !googleIdentityAllowed(user)) return await reject();
       const {data:profile,error} = await createServiceClient().from('profiles').select('*').eq('id',user.id).maybeSingle();
       if (error || !profile || !activeGoogleCustomer(profile as ProfileRow)) return await reject();
-      const destination = '/auth/google/complete?returnTo='+encodeURIComponent(googleReturnPath(requestUrl.searchParams.get('next')));
+      const destination = requestUrl.searchParams.has('next') ? '/auth/google/complete?returnTo='+encodeURIComponent(googleReturnPath(requestUrl.searchParams.get('next'))) : '/auth/google/complete';
       const response=redirect(destination);
       response.headers.set('Cache-Control','no-store');
       return response;

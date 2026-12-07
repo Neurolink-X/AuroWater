@@ -56,6 +56,7 @@ import {
   nextFutureSlot,
 } from '@/lib/validation/time-slot-client';
 import { useAuth } from '@/hooks/useAuth';
+import { rememberGuestBooking } from '@/lib/auth/booking-handoff';
 import { useSettings, inr, type PlatformSettings, type ServiceKey } from '@/hooks/useSettings';
 import { safeSessionGet, safeSessionRemove, safeSessionSet } from '@/lib/storage';
 import type { City } from '@/lib/cities';
@@ -1226,7 +1227,8 @@ export default function BookingWizard() {
   };
 
   const goLoginForCheckout = () => {
-    try { safeSessionSet(bookingDraftKey(session?.userId ?? session?.aurotapId ?? null), JSON.stringify({ draft, step: 2, flow: DRAFT_FLOW })); } catch { /* */ }
+    if (!session?.loggedIn) rememberGuestBooking(draft);
+    try { safeSessionSet(bookingDraftKey(session?.userId ?? session?.aurotapId ?? null), JSON.stringify({ draft, step: 2, flow: DRAFT_FLOW, savedAt: Date.now() })); } catch { /* */ }
     router.push(`/auth/login?returnTo=${encodeURIComponent('/book#step-2')}`);
   };
 
@@ -1727,7 +1729,7 @@ export default function BookingWizard() {
     } catch (e) {
       submitLock.current = false;
       if (e instanceof ApiError && e.status === 401) {
-        try { safeSessionSet(bookingDraftKey(session?.userId ?? session?.aurotapId ?? null), JSON.stringify({ draft, step: 3, flow: DRAFT_FLOW })); } catch { /* */ }
+        try { safeSessionSet(bookingDraftKey(session?.userId ?? session?.aurotapId ?? null), JSON.stringify({ draft, step: 3, flow: DRAFT_FLOW, savedAt: Date.now() })); } catch { /* */ }
         router.push(`/auth/login?returnTo=${encodeURIComponent('/book#step-3')}`);
         return;
       }
@@ -1735,7 +1737,7 @@ export default function BookingWizard() {
         (e as { code?: string; details?: { code?: string } } | null)?.code ??
         (e as { details?: { code?: string } } | null)?.details?.code;
       if (errCode === 'GOOGLE_PROFILE_INCOMPLETE') {
-        try { safeSessionSet(bookingDraftKey(session?.userId ?? session?.aurotapId ?? null), JSON.stringify({ draft, step: 3, flow: DRAFT_FLOW })); } catch { /* */ }
+        try { safeSessionSet(bookingDraftKey(session?.userId ?? session?.aurotapId ?? null), JSON.stringify({ draft, step: 3, flow: DRAFT_FLOW, savedAt: Date.now() })); } catch { /* */ }
         router.push('/auth/google/complete?returnTo='+encodeURIComponent('/book#step-3'));
         return;
       }

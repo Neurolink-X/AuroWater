@@ -3,6 +3,8 @@ import { useEffect,useRef,useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/utils/supabase/client';
 import { clearSession,writeSession } from '@/hooks/useAuth';
+import { safeSessionGet,safeSessionRemove } from '@/lib/storage';
+import { resumeGuestBooking } from '@/lib/auth/booking-handoff';
 import { CUSTOMER_CITIES,googleReturnPath } from '@/lib/auth/google-customer';
 import type { ProfileRow } from '@/lib/db/types';
 
@@ -21,7 +23,10 @@ async function finish(profile:ProfileRow,refresh=false) {
   const session=result.data.session;
   if (result.error || !session || session.user.id!==profile.id) throw new Error('Please retry to finish signing in.');
   writeSession({name:profile.full_name??'',email:profile.email??'',role:'customer',userId:profile.id,phone:profile.phone??undefined,avatarUrl:profile.avatar_url??undefined,aurotapId:profile.aurotap_id??undefined,accountStatus:'active',verificationStatus:'not_required',operational:true});
-  window.location.replace(googleReturnPath(new URLSearchParams(window.location.search).get('returnTo')));
+  const destination=googleReturnPath(new URLSearchParams(window.location.search).get('returnTo') ?? safeSessionGet('aw_google_return'));
+  safeSessionRemove('aw_google_return');
+  resumeGuestBooking(profile.id,destination);
+  window.location.replace(destination);
 }
 export default function GoogleCompletePage(){
   const [profile,setProfile]=useState<Result|null>(null);
@@ -37,7 +42,7 @@ export default function GoogleCompletePage(){
     catch(e){setError(e instanceof Error?e.message:'Please retry.');}
     finally{pending.current=false;setBusy(false);}
   }
-  async function cancel(){clearSession();await createClient().auth.signOut({scope:'local'}).catch(()=>{});window.location.replace('/auth/login');}
+  async function cancel(){safeSessionRemove('aw_google_return');clearSession();await createClient().auth.signOut({scope:'local'}).catch(()=>{});window.location.replace('/auth/login');}
   return <main className="mx-auto max-w-md px-4 py-10"><div className="rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-sm sm:p-7">
     <Link href="/" className="font-black text-xl text-emerald-700">AuroTap</Link>
     <h1 className="mt-4 text-xl font-bold">{profile?.complete?'Signing in to AuroTap':'Complete your registration'}</h1>
