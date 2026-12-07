@@ -334,15 +334,14 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
     <>
       <style>{`
         .aw-home{--navy:#0B3064;--font-display:'Bricolage Grotesque','Syne',system-ui,sans-serif;--font-body:'DM Sans',system-ui,sans-serif;--fd:var(--font-display);--glass:rgba(255,255,255,.10);--glass-b:rgba(255,255,255,.24)}
-        *,*::before,*::after{box-sizing:border-box}
+        .aw-home,.aw-home *,.aw-home *::before,.aw-home *::after{box-sizing:border-box}
         .aw-home{font-family:var(--font-body);background:#F8FAFC}
-        .font-display{font-family:var(--font-display)}
+        .aw-home .font-display{font-family:var(--font-display)}
         .hero-h{font-family:var(--font-display);font-weight:800;font-size:clamp(2.1rem,5.2vw,4.4rem);line-height:1.07;letter-spacing:-.5px;color:#fff;padding-block:.04em}
         .hero-hi{font-family:'Noto Sans Devanagari',system-ui,sans-serif;font-weight:700;font-size:clamp(1.8rem,5vw,3.4rem);line-height:1.35;color:#fff}
         .hero-acc{color:#BDEBFF}
         .hero-sub{font-size:clamp(.95rem,1.8vw,1.15rem);line-height:1.65;color:#F1F8FF;max-width:34rem}
         .hero-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:5px 14px;border-radius:99px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.32);font-size:11px;font-weight:700;color:#FFFFFF;margin-bottom:18px}
-        @keyframes aw-grad{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
         @keyframes aw-mql{from{transform:translateX(0)}to{transform:translateX(-50%)}}
         @keyframes aw-mqr{from{transform:translateX(-50%)}to{transform:translateX(0)}}
         @keyframes aw-dot{0%,100%{opacity:1}50%{opacity:.45}}
@@ -351,7 +350,8 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         .aw-btn:disabled{opacity:.58;cursor:not-allowed;animation:none}
         .aw-btn-ol{display:inline-flex;align-items:center;gap:8px;text-decoration:none;border:1.5px solid rgba(255,255,255,.58);color:#FFFFFF;font-family:var(--fd);font-weight:600;border-radius:999px;background:rgba(255,255,255,.08);transition:background .18s}
         .aw-btn-ol:hover{background:rgba(255,255,255,.18)}
-        .aw-btn:focus-visible,.aw-btn-ol:focus-visible,.aw-tab:focus-visible{outline:2px solid #7dd3fc;outline-offset:3px}
+        .aw-btn:focus-visible,.aw-btn-ol:focus-visible,.aw-tab:focus-visible{outline:2px solid #0754B8;outline-offset:3px}
+        .aw-hero-bg .aw-btn:focus-visible,.aw-home #pricing .aw-tab:focus-visible,.aw-home #pricing .aw-btn:focus-visible,.aw-home .aw-btn-ol:focus-visible{outline-color:#FFFFFF}
         .aw-glass{background:var(--glass);border:1px solid var(--glass-b);border-radius:20px}
         /* Cut continuous paint work on touch devices; keep desktop motion. */
         /* Native vertical scrolling must remain on the document, not a nested
@@ -364,7 +364,6 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
           .aw-hero-bg { background-attachment:scroll }
 
           .aw-btn,.aw-mql,.aw-mqr,.aw-live {animation:none!important}
-          .aw-glass {backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
           .aw-mql,.aw-mqr {transform:none!important}
         }
         @media (prefers-reduced-motion:reduce) {
@@ -416,7 +415,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
       <div className="aw-home min-h-screen overflow-x-clip">
 
         {/* ═══ HERO ═══ */}
-        <section className="aw-hero-bg relative flex flex-col overflow-x-clip">
+        <section className="aw-hero-bg relative min-h-screen flex flex-col overflow-x-clip">
           <div className="absolute inset-0 pointer-events-none aw-dots" style={{ opacity: 0.028 }} aria-hidden="true" />
           <div className="relative z-10 flex-1 flex items-center">
             <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-10 sm:py-16 lg:py-20 w-full">
