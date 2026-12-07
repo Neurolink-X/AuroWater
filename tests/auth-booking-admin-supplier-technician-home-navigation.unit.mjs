@@ -10,7 +10,7 @@ test('public mobile navigation respects existing protected routes and does not d
  assert.match(root,/if \(suppressChrome\)/);
  assert.match(root,/<BottomNav publicMode \/>/);
  assert.match(root,/const showBottomNav = pathname === '\/' \|\| pathname === '\/services'/);
- for(const path of ['/','/services','/book','/customer/history','/customer/account'])assert.ok(nav.includes("href:'"+path+"'"));
+ for(const path of ['/','/services','/book','/customer/account'])assert.ok(nav.includes("href:'"+path+"'"));
  assert.match(nav,/prefetch=\{false\}/);
  assert.match(nav,/useLinkStatus\(\)/);
  assert.match(nav,/router\.prefetch\(href\)/);
@@ -26,7 +26,9 @@ test('public mobile navigation respects existing protected routes and does not d
  assert.ok(root.includes('env(safe-area-inset-bottom)'));
  assert.match(nav,/md:hidden/);
  assert.match(nav,/href:'\/',label:'Home'/);
- assert.match(nav,/href:'\/customer\/history',label:'Orders'/);
+ assert.match(nav,/href:trackingHref \?\? '\/customer\/history',label:trackingHref \? 'Track' : 'Orders'/);
+ assert.match(nav,/!publicMode && activeOrderId/);
+ assert.match(nav,/encodeURIComponent\(activeOrderId\)/);
  assert.match(account,/<BottomNav \/>/);assert.doesNotMatch(account,/<nav aria-label="Account"/);
  assert.match(account,/Row href="\/customer\/home"/);
  assert.match(wa,/onPublicBottomNav \? 'bottom-\[calc\(5rem/);

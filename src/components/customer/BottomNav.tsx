@@ -49,12 +49,14 @@ export default function BottomNav({ activeOrderId, publicMode = false }: { activ
     if (resetTimer.current) clearTimeout(resetTimer.current);
     resetTimer.current = setTimeout(() => setPending(null), 8000);
   };
+  // Restore the direct tracking shortcut for a known active order, keeping the shared five-tab layout.
+  const trackingHref = !publicMode && activeOrderId ? `/customer/track/${encodeURIComponent(activeOrderId)}` : null;
   const ordersActive = pathname.startsWith('/customer/track/') || pathname === '/customer/history';
   const items = [
     {key:'home' as const,href:'/',label:'Home',Icon:Home,active:pathname==='/'},
     {key:'services' as const,href:'/services',label:'Services',Icon:LayoutGrid,active:pathname==='/services'||pathname.startsWith('/services/')},
     {key:'order' as const,href:'/book',label:'Book',Icon:CalendarPlus,active:pathname==='/book'},
-    {key:'track' as const,href:'/customer/history',label:'Orders',Icon:ClipboardList,active:ordersActive,badge:Boolean(activeOrderId)},
+    {key:'track' as const,href:trackingHref ?? '/customer/history',label:trackingHref ? 'Track' : 'Orders',Icon:ClipboardList,active:ordersActive,badge:Boolean(activeOrderId)},
     {key:'account' as const,href:'/customer/account',label:'Account',Icon:UserRound,active:pathname.startsWith('/customer/')&&!ordersActive},
   ];
   return (
@@ -62,16 +64,17 @@ export default function BottomNav({ activeOrderId, publicMode = false }: { activ
       className={`fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-200 bg-white pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] ${publicMode ? 'md:hidden' : 'md:inset-x-auto md:bottom-4 md:left-1/2 md:w-[min(480px,calc(100%_-_2rem))] md:-translate-x-1/2 md:rounded-2xl md:border md:shadow-xl'}`}>
       {items.map(it => {
         const {href,Icon,active}=it;
-        const opening = !active && pending?.key === it.key && pending.origin === pathname;
+        const opening = href !== pathname && pending?.key === it.key && pending.origin === pathname;
         return <Link key={href} href={href} prefetch={false}
           onPointerEnter={()=>warmPublicRoute(href,pathname,href=>router.prefetch(href))}
           onFocus={()=>warmPublicRoute(href,pathname,href=>router.prefetch(href))}
           onTouchStart={()=>warmPublicRoute(href,pathname,href=>router.prefetch(href))}
-          onClick={event=>onNavigate(event,it.key,active)}
+          onClick={event=>onNavigate(event,it.key,href === pathname)}
           aria-current={active?'page':undefined} aria-busy={opening}
-          className={`relative flex min-w-0 min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-center text-[11px] leading-tight font-semibold focus-visible:outline-2 focus-visible:outline-blue-700 active:bg-blue-50 ${active?'text-[#0754B8]':'text-slate-600'}`}>
-          <span className="relative"><Icon size={21} aria-hidden="true"/>{it.badge && <span className="absolute -right-1 -top-0.5 size-2.5 rounded-full border-2 border-white bg-emerald-500" aria-label="Active order"/>}</span>
+          className={`relative flex min-w-0 min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-center text-[11px] leading-tight font-semibold hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-700 active:bg-blue-50 ${active?'text-[#0754B8]':'text-slate-600'}`}>
+          <span className="relative">{opening ? <span className="block h-5 w-5 animate-spin rounded-full border-2 border-sky-700 border-t-transparent motion-reduce:animate-none" aria-hidden="true"/> : <Icon size={21} aria-hidden="true"/>}{it.badge && <span className="absolute -right-1 -top-0.5 size-2.5 rounded-full border-2 border-white bg-emerald-500" aria-label="Active order"/>}</span>
           {opening ? <span aria-live="polite" className="max-w-full break-words text-blue-700">{opening ? 'Opening…' : it.label}</span> : <QuickNavLabel label={it.label}/>}
+          {active && <span aria-hidden="true" className="absolute top-0 h-[3px] w-8 rounded-b-full bg-sky-600"/>}
         </Link>;
       })}
     </nav>

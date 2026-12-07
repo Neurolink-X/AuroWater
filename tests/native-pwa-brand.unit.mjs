@@ -20,12 +20,13 @@ test('vector wordmark is bold without font fallback or a second splash',()=>{
  assert.match(route,/startup \|\| maskable \? LAUNCH_BACKGROUND : 'transparent'/);
  assert.match(route,/maskable \? \.64/);assert.match(route,/maskable \? \.29/);
  assert.doesNotMatch(route,/fontWeight|useEffect|setTimeout|fetch\(/);
- assert.match(readFileSync('src/app/layout.tsx','utf8'),/\/icons\/launch-v3\/icon-512\.png/);
+ assert.match(readFileSync('src/app/layout.tsx','utf8'),/\/icons\/launch-v4\/icon-512\.png/);
  for(const path of ['public/aurotap-mark.svg','public/favicon.svg','public/splash-logo.svg','public/icons/splash-logo.svg']){
   const svg=readFileSync(path,'utf8');assert.match(svg,/M7 85 45 12/);assert.match(svg,/#1594C4/);
  }
  assert.match(readFileSync('src/app/icons/launch-v2/[asset]/route.tsx','utf8'),/dynamicParams = false/);
  assert.match(readFileSync('src/app/icons/launch-v3/[asset]/route.tsx','utf8'),/dynamicParams = false/);
  assert.match(readFileSync('src/app/manifest.ts','utf8'),/short_name: APP_NAME/);
- assert.match(readFileSync('src/app/layout.tsx','utf8'),/title: APP_NAME/);
+ assert.match(readFileSync('src/app/layout.tsx','utf8'),/title: INSTALLED_APP_NAME/);
+ assert.match(readFileSync('src/app/layout.tsx','utf8'),/APP_NAME as INSTALLED_APP_NAME/);
 });

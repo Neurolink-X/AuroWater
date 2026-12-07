@@ -5,7 +5,7 @@ import './globals.css';
 import AuthPkceBridge from '@/components/auth/AuthPkceBridge';
 import RootChrome from '@/components/layout/RootChrome';
 import ScrollReveal from '@/components/ScrollReveal';
-import { APPLE_STARTUP_IMAGES, APP_NAME } from '@/lib/pwa/launch-assets';
+import { APPLE_STARTUP_IMAGES, APP_NAME as INSTALLED_APP_NAME } from '@/lib/pwa/launch-assets';
 import { LanguageProvider } from '@/lib/i18n/LanguageContext';
 import { getSiteUrl } from '@/lib/env';
 import { canIndexDeployment } from '@/lib/seo-policy';
@@ -182,7 +182,7 @@ export const metadata: Metadata = {
 
   appleWebApp: {
     capable: true,
-    title: APP_NAME,
+    title: INSTALLED_APP_NAME,
     statusBarStyle: 'default',
     // Static startup artwork for supported iOS device sizes.
     startupImage: APPLE_STARTUP_IMAGES,

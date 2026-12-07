@@ -45,6 +45,11 @@ test('mobile bottom navigation acknowledges taps before route content arrives', 
   assert.ok(bottomNav.includes('event.defaultPrevented'));
   assert.ok(bottomNav.includes('event.ctrlKey'));
   assert.ok(bottomNav.includes('<Link'));
+  assert.ok(bottomNav.includes('motion-reduce:animate-none'));
+  assert.ok(bottomNav.includes('rounded-b-full bg-sky-600'));
+  assert.ok(bottomNav.includes('href !== pathname && pending?.key'));
+  assert.ok(bottomNav.includes('href === pathname)'));
+  assert.ok(bottomNav.includes("trackingHref ? 'Track' : 'Orders'"));
   assert.ok(!bottomNav.slice(0, bottomNav.indexOf("// 'use client';")).includes('router.push('));
 });
 
