@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import ServiceGlyph from '@/components/navigation/ServiceGlyph';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   useCallback,
@@ -38,13 +39,13 @@ const MORE_LINKS = [
  * Quick-book shortcuts: open the booking wizard with the service preselected.
  */
 const SERVICES = [
-  { key: 'water_can', label: 'Water cans', hint: 'Fresh cans at your door', icon: '💧' },
-  { key: 'water_tanker', label: 'Water tanker', hint: 'Bulk water delivery', icon: '🚚' },
-  { key: 'ro_service', label: 'RO service', hint: 'Service & filters', icon: '🔧' },
-  { key: 'plumbing', label: 'Plumbing', hint: 'Leaks, taps, fittings', icon: '🛠️' },
-  { key: 'borewell', label: 'Borewell', hint: 'Repair & maintenance', icon: '⛏️' },
-  { key: 'motor_pump', label: 'Motor & pump', hint: 'Repair & install', icon: '⚙️' },
-  { key: 'tank_cleaning', label: 'Tank cleaning', hint: 'Safe, hygienic', icon: '✨' },
+  { key: 'water_can', label: 'Water cans', hint: 'Fresh cans at your door' },
+  { key: 'water_tanker', label: 'Water tanker', hint: 'Bulk water delivery' },
+  { key: 'ro_service', label: 'RO service', hint: 'Service & filters' },
+  { key: 'plumbing', label: 'Plumbing', hint: 'Leaks, taps, fittings' },
+  { key: 'borewell', label: 'Borewell', hint: 'Repair & maintenance' },
+  { key: 'motor_pump', label: 'Motor & pump', hint: 'Repair & install' },
+  { key: 'tank_cleaning', label: 'Tank cleaning', hint: 'Safe, hygienic' },
 ] as const;
 
 const serviceHref = (key: string) => `/services/${encodeURIComponent(key)}`;
@@ -619,9 +620,7 @@ export default function Header() {
                         }}
                         className="flex items-start gap-2.5 rounded-xl px-3 py-2.5 transition-colors hover:bg-white/5 focus-visible:bg-white/5 focus-visible:outline-none"
                       >
-                        <span className="mt-0.5 text-base" aria-hidden="true">
-                          {s.icon}
-                        </span>
+                        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-cyan-400/10 text-cyan-200" aria-hidden="true"><ServiceGlyph service={s.key} /></span>
                         <span className="min-w-0">
                           <span className="block text-sm font-semibold text-white">{s.label}</span>
                           <span className="block truncate text-[11px] text-neutral-400">{s.hint}</span>
@@ -812,10 +811,10 @@ export default function Header() {
 
             <Link
               href="/book"
-              className="flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 px-3.5 text-sm font-semibold text-white shadow-lg shadow-cyan-500/25 transition-all duration-150 hover:opacity-95 hover:shadow-cyan-500/40 active:scale-95 sm:px-4"
+              className="flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-cyan-300 to-sky-300 px-3 text-sm font-bold text-[#082B45] transition-colors hover:from-cyan-200 hover:to-sky-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-10 sm:px-4"
             >
               <span className="hidden sm:inline">Book water</span>
-              <span className="sm:hidden">Book</span>
+              <span className="sm:hidden">Book now</span>
               <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M12 5l7 7-7 7" />
               </svg>
@@ -824,7 +823,7 @@ export default function Header() {
             <button
               type="button"
               onClick={() => setMobileOpen((o) => !o)}
-              className="relative flex h-10 w-10 shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 transition-colors hover:border-cyan-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 lg:hidden"
+              className="relative flex h-11 w-11 shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 transition-colors hover:border-cyan-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 lg:hidden"
               aria-label="Toggle menu"
               aria-expanded={mobileOpen}
               aria-controls="mobile-menu"
@@ -857,7 +856,7 @@ export default function Header() {
         aria-modal="true"
         aria-label="Menu"
         aria-hidden={!mobileOpen}
-        className={`fixed right-0 top-0 z-[70] flex h-[100dvh] w-[22rem] max-w-[92vw] flex-col border-l border-white/10 bg-[#0A1628] shadow-2xl shadow-black/60 transition-[transform,visibility] duration-300 ease-out sm:w-[26rem] lg:hidden ${
+        className={`fixed right-0 top-0 z-[70] flex h-[100dvh] w-[24rem] max-w-[96vw] flex-col border-l border-white/10 bg-[#0A1628] shadow-2xl shadow-black/60 transition-[transform,visibility] duration-300 ease-out sm:w-[26rem] lg:hidden ${
           mobileOpen ? 'visible translate-x-0' : 'invisible translate-x-full'
         }`}
       >
@@ -881,11 +880,12 @@ export default function Header() {
         </div>
 
         {/* Scrollable content */}
-        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-5">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           {hydrated && isLoggedIn && user ? (
             <Link
-              href={dashboardHref}
-              className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3 transition-colors hover:border-cyan-500/30"
+              href={isCustomer ? "/customer/account" : dashboardHref}
+              onClick={() => setMobileOpen(false)}
+              className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3 transition-colors hover:border-cyan-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
             >
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-cyan-500/20 text-base font-bold text-cyan-300">
                 {initial}
@@ -919,6 +919,17 @@ export default function Header() {
             </Link>
           ) : null}
 
+          {hydrated && isLoggedIn && (
+            <section aria-label="Account shortcuts">
+              <div className="grid grid-cols-2 gap-2">
+                {isCustomer && <Link href="/customer/history" prefetch={false} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center justify-center rounded-xl bg-cyan-300 px-2 text-center text-sm font-bold text-[#082B45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">My orders</Link>}
+                {isCustomer && <Link href="/customer/addresses" prefetch={false} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center justify-center rounded-xl border border-white/15 px-2 text-center text-sm font-semibold text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">Saved addresses</Link>}
+                <Link href={dashboardHref} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center justify-center rounded-xl border border-white/15 px-2 text-center text-sm font-semibold text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">Dashboard</Link>
+                <Link href="/notifications" prefetch={false} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center justify-center rounded-xl border border-white/15 px-2 text-center text-sm font-semibold text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">Notifications</Link>
+              </div>
+            </section>
+          )}
+
           {/* Install card */}
           {install.visible ? (
             <button
@@ -941,7 +952,7 @@ export default function Header() {
           ) : null}
 
           <section aria-labelledby="drawer-book">
-            <h2 id="drawer-book" className="mb-2 px-1 text-xs font-semibold text-neutral-500">
+            <h2 id="drawer-book" className="mb-2.5 px-1 text-sm font-bold text-slate-200">
               Book a service
             </h2>
             <div className="grid grid-cols-2 gap-2">
@@ -958,12 +969,10 @@ export default function Header() {
                     event.preventDefault();
                     openService(s.key);
                   }}
-                  className="flex items-center gap-2.5 rounded-xl border border-white/5 bg-white/5 px-3 py-3 text-sm font-medium text-white transition-colors hover:border-cyan-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                  className="flex min-h-14 min-w-0 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] p-2 text-sm font-semibold text-white transition-colors hover:border-cyan-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 sm:gap-3 sm:p-3"
                 >
-                  <span className="text-lg" aria-hidden="true">
-                    {s.icon}
-                  </span>
-                  <span className="min-w-0 truncate">{s.label}</span>
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-cyan-400/10 text-cyan-200" aria-hidden="true"><ServiceGlyph service={s.key} /></span>
+                  <span className="min-w-0 break-words leading-tight">{s.label}</span>
                 </Link>
               ))}
             </div>
@@ -987,9 +996,9 @@ export default function Header() {
                         <span className={`block text-sm font-semibold ${active ? 'text-cyan-300' : 'text-white'}`}>
                           {link.label}
                         </span>
-                        <span className="block truncate text-xs text-neutral-500">{link.hint}</span>
+                        <span className="block text-xs leading-snug text-slate-300">{link.hint}</span>
                       </span>
-                      <ArrowRight className="h-4 w-4 shrink-0 text-neutral-600" />
+                      <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" />
                     </Link>
                   </li>
                 );
@@ -1009,35 +1018,15 @@ export default function Header() {
         </div>
 
         {/* Sticky footer actions */}
-        <div className="shrink-0 space-y-2 border-t border-white/5 bg-[#0A1628] px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
+        <div className="shrink-0 border-t border-white/10 bg-[#0A1628] px-4 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-2">
           {!hydrated ? null : isLoggedIn ? (
             <>
-              <div className="grid grid-cols-2 gap-2">
-                <Link
-                  href={dashboardHref}
-                  className="block rounded-xl border border-white/10 py-3 text-center text-sm font-medium text-white transition-colors hover:border-cyan-500/30"
-                >
-                  Dashboard
-                </Link>
-                <Link href="/notifications" prefetch={false}
-                  className="block rounded-xl border border-white/10 py-3 text-center text-sm font-medium text-white transition-colors hover:border-cyan-500/30">
-                  Notifications
-                </Link>
-                {isCustomer && (
-                  <Link
-                    href="/customer/history"
-                    prefetch={false}
-                    className="block rounded-xl border border-white/10 py-3 text-center text-sm font-medium text-white transition-colors hover:border-cyan-500/30"
-                  >
-                    My orders
-                  </Link>
-                )}
-              </div>
+
               <button
                 type="button"
                 onClick={() => void signOut()}
                 disabled={signingOut}
-                className="block w-full rounded-xl py-2.5 text-center text-sm font-medium text-rose-300 transition-colors hover:bg-rose-500/10 disabled:opacity-60"
+                className="block min-h-11 w-full rounded-xl text-center text-sm font-semibold text-rose-300 transition-colors hover:bg-rose-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 disabled:opacity-60"
               >
                 {signingOut ? 'Signing out…' : 'Sign out'}
               </button>
