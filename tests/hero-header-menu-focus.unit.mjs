@@ -34,7 +34,7 @@ test('service glyphs and mobile account shortcuts keep the existing service and 
  assert.match(header,/onClick=\{\(\) => void signOut\(\)\}/);
 });
 
-test('drawer keeps all descriptions in customer-priority order without extra decorative icons or requests',()=>{
+test('drawer keeps all descriptions and priority with a single local glyph per link',()=>{
  const definition=header.match(/const DRAWER_LINKS = \[([\s\S]*?)\];/)?.[1] ?? '';
  const keys=[...definition.matchAll(/NAV_LINKS\.(\w+)/g)].map(m=>m[1]);
  assert.deepEqual(keys,['allServices','pricing','howItWorks','technicians','contact','blog','about','partner']);
@@ -49,6 +49,16 @@ test('drawer keeps all descriptions in customer-priority order without extra dec
  assert.match(nav,/prefetch=\{false\}/);
  assert.match(nav,/onClick=\{\(\) => setMobileOpen\(false\)\}/);
  assert.equal((nav.match(/<ArrowRight/g)||[]).length,1);
+ assert.equal((nav.match(/<MenuGlyph/g)||[]).length,1);
+ assert.match(nav,/name=\{link\.glyph\}/);
+ assert.match(nav,/h-5 w-5 shrink-0/);
+ const menuGlyph=readFileSync('src/components/navigation/MenuGlyph.tsx','utf8');
+ for(const key of keys){
+  assert.ok(header.includes("glyph: '"+key+"'"),key);
+  assert.ok(menuGlyph.includes(key+':'),key);
+ }
+ assert.match(menuGlyph,/aria-hidden="true" focusable="false"/);
+ assert.doesNotMatch(menuGlyph,/import |fetch\(|useEffect\(|useState\(|<image|<img|https?:/);
 });
 test('identity card identifies the user and labels the actual role-aware destination',()=>{
  const card=header.slice(header.indexOf('href={isCustomer ? "/customer/account" : dashboardHref}'),header.indexOf('{activeOrder ?',header.indexOf('href={isCustomer ? "/customer/account" : dashboardHref}')));
