@@ -9,13 +9,13 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
   type RefObject,
 } from 'react';
 import { clearSession, useAuth } from '@/hooks/useAuth';
 import { authLogout, getToken } from '@/lib/api-client';
 import { createClient } from '@/utils/supabase/client';
 import { safeSet } from '@/lib/storage';
+import { triggerInstall, useInstall, type Platform } from '@/lib/pwa/install';
 
 
 /* ───────────── Navigation data ───────────── */
@@ -56,104 +56,6 @@ const ORDER_LABEL: Record<string, string> = {
 };
 
 const WHATSAPP_HREF = 'https://wa.me/919889305803?text=Hi%20AuroWater%2C%20I%20need%20help';
-
-/* ───────────── Install app (PWA) store ─────────────
- * The browser fires `beforeinstallprompt` only once and often BEFORE React mounts.
- * We capture it at module load so it is never missed, then expose it to any component.
- * If the event never fires (iOS, in-app browsers, already dismissed), the button still
- * works and opens step-by-step instructions instead.
- */
-
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
-}
-
-let deferredPrompt: BeforeInstallPromptEvent | null = null;
-let appInstalled = false;
-const installListeners = new Set<() => void>();
-
-function notifyInstall() {
-  installListeners.forEach((fn) => fn());
-}
-
-function subscribeInstall(fn: () => void) {
-  installListeners.add(fn);
-  return () => {
-    installListeners.delete(fn);
-  };
-}
-
-if (typeof window !== 'undefined') {
-  window.addEventListener('beforeinstallprompt', (e: Event) => {
-    e.preventDefault();
-    deferredPrompt = e as BeforeInstallPromptEvent;
-    notifyInstall();
-  });
-  window.addEventListener('appinstalled', () => {
-    deferredPrompt = null;
-    appInstalled = true;
-    notifyInstall();
-  });
-}
-
-type Platform = 'ios' | 'android' | 'desktop';
-
-/** Returns 'native' when the browser's own install dialog was shown, 'manual' when we need to show steps. */
-async function triggerInstall(): Promise<'native' | 'manual'> {
-  const evt = deferredPrompt;
-  if (!evt) return 'manual';
-  // An event can only be used once, so clear it first.
-  deferredPrompt = null;
-  notifyInstall();
-  try {
-    await evt.prompt();
-    const choice = await evt.userChoice;
-    if (choice.outcome === 'accepted') return 'native';
-    return 'native';
-  } catch {
-    return 'manual';
-  }
-}
-
-function useInstall() {
-  const nativePrompt = useSyncExternalStore(
-    subscribeInstall,
-    () => deferredPrompt,
-    () => null
-  );
-  const installedEvent = useSyncExternalStore(
-    subscribeInstall,
-    () => appInstalled,
-    () => false
-  );
-  const [env, setEnv] = useState<{ ready: boolean; standalone: boolean; platform: Platform }>({
-    ready: false,
-    standalone: false,
-    platform: 'desktop',
-  });
-
-  useEffect(() => {
-    const nav = window.navigator as Navigator & { standalone?: boolean };
-    const standalone =
-      (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches) ||
-      nav.standalone === true;
-    const ua = nav.userAgent || '';
-    const isIPadOS = /Macintosh/i.test(ua) && (nav.maxTouchPoints || 0) > 1;
-    const platform: Platform = /iPhone|iPad|iPod/i.test(ua) || isIPadOS
-      ? 'ios'
-      : /Android/i.test(ua)
-        ? 'android'
-        : 'desktop';
-    setEnv({ ready: true, standalone, platform });
-  }, []);
-
-  return {
-    visible: env.ready && !env.standalone && !installedEvent,
-    platform: env.platform,
-    hasNativePrompt: Boolean(nativePrompt),
-  };
-}
 
 /* ───────────── Small helpers ───────────── */
 
@@ -417,7 +319,7 @@ function InstallSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby="install-sheet-title"
-        className="relative w-full max-w-md rounded-t-3xl border border-white/10 bg-[#0F1D33] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl shadow-black/60 sm:rounded-3xl sm:pb-5"
+        className="relative max-h-[calc(100dvh-1rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-3xl border border-white/10 bg-[#0F1D33] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl shadow-black/60 sm:rounded-3xl sm:pb-5"
       >
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/15 sm:hidden" aria-hidden="true" />
         <div className="flex items-start gap-3">
