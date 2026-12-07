@@ -279,3 +279,19 @@ test('public weekly article actually renders attribution, current dates and safe
   assert.match(html, /application\/ld\+json/);
   assert.match(html, /Publisher: The Hindu/);
 });
+
+test('weekly public labels use readable dates and only real source-linked headlines',()=>{
+ const post=news.buildWeeklyPost([lead(1),lead(2)],now);
+ assert.equal(news.weeklyUpdateTitle(post),'Water insights: week of 15 Nov 2026');
+ assert.equal(news.weeklyUpdateHeadlines(post).length,2);
+ assert.ok(news.weeklyUpdateHeadlines(post).every(title=>title.startsWith('Drinking water')));
+ assert.equal(news.weeklyUpdateTitle({...post,category:'Guide'}),post.title);
+ assert.equal(news.weeklyUpdateTitle({...post,title:'Custom editorial headline'}),'Custom editorial headline');
+ assert.deepEqual(Array.from(news.weeklyUpdateHeadlines({sections:[{heading:'Unsafe lead',paragraphs:['Source: javascript:alert(1)']}]})),[]);
+ const page=read('src/app/blog/page.tsx');
+ assert.ok(!page.includes('}\\n          <span'));
+ assert.match(page,/post\.category !== WEEKLY_NEWS_CATEGORY/);
+ assert.match(page,/post\.category === WEEKLY_NEWS_CATEGORY/);
+ assert.match(page,/headlines\[0\] \|\| weeklyUpdateTitle\(post\)/);
+ assert.match(page,/not independently fact-checked/);
+});
