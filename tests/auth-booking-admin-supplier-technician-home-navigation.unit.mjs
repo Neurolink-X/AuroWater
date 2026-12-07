@@ -17,6 +17,11 @@ test('public mobile navigation respects existing protected routes and does not d
  assert.match(nav,/onTouchStart=\{\(\)=>warmPublicRoute\(href,pathname,href=>router\.prefetch\(href\)\)\}/);
  assert.ok(nav.indexOf('function warmPublicRoute') < nav.indexOf('export default function BottomNav'));
  assert.ok(nav.includes("['/', '/services', '/book'].includes(href)"));
+ assert.ok(nav.includes("['/customer/history', '/customer/account'].includes(href)"));
+ assert.match(nav,/session\.role !== 'customer'/);
+ assert.match(nav,/getSessionFromStorage\(\)/);
+ assert.match(nav,/\.connection\?\.saveData/);
+ assert.doesNotMatch(nav,/if \(publicMode \|\| active/);
  assert.match(nav,/30_000/);
  assert.ok(root.includes('env(safe-area-inset-bottom)'));
  assert.match(nav,/md:hidden/);

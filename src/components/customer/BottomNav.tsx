@@ -4,14 +4,24 @@ import type React from 'react';
 import { useRef, useState, useEffect } from 'react';
 import Link, { useLinkStatus } from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { getSessionFromStorage } from '@/hooks/useAuth';
 import { Home, LayoutGrid, CalendarPlus, ClipboardList, UserRound } from 'lucide-react';
 
 type NavKey = 'home' | 'services' | 'order' | 'track' | 'account';
 const warmedPublicRoutes = new Map<string, number>();
 function warmPublicRoute(href: string, pathname: string | null, prefetch: (href: string) => void) {
-  if (href === pathname || !['/', '/services', '/book'].includes(href)) return;
+  if (href === pathname) return;
+  const publicRoute = ['/', '/services', '/book'].includes(href);
+  const customerRoute = ['/customer/history', '/customer/account'].includes(href);
+  if (!publicRoute) {
+    if (!customerRoute) return;
+    // Intent-only warming of authenticated route shells, never account API data.
+    const session = getSessionFromStorage();
+    if (!session?.loggedIn || session.role !== 'customer' || !session.userId) return;
+  }
   const now = Date.now();
   if (now - (warmedPublicRoutes.get(href) ?? 0) < 30_000) return;
+  if (typeof navigator !== 'undefined' && (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection?.saveData) return;
   warmedPublicRoutes.set(href, now);
   try { prefetch(href); } catch { /* native Link still works */ }
 }
@@ -33,7 +43,7 @@ export default function BottomNav({ activeOrderId, publicMode = false }: { activ
     if (resetTimer.current) clearTimeout(resetTimer.current);
   }, []);
   const onNavigate = (event: React.MouseEvent<HTMLAnchorElement>, key: NavKey, active: boolean) => {
-    if (publicMode || active || event.defaultPrevented || event.button !== 0 || event.metaKey ||
+    if (active || event.defaultPrevented || event.button !== 0 || event.metaKey ||
         event.ctrlKey || event.shiftKey || event.altKey) return;
     setPending({ key, origin: pathname });
     if (resetTimer.current) clearTimeout(resetTimer.current);
@@ -61,7 +71,7 @@ export default function BottomNav({ activeOrderId, publicMode = false }: { activ
           aria-current={active?'page':undefined} aria-busy={opening}
           className={`relative flex min-w-0 min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-center text-[11px] leading-tight font-semibold focus-visible:outline-2 focus-visible:outline-blue-700 active:bg-blue-50 ${active?'text-[#0754B8]':'text-slate-600'}`}>
           <span className="relative"><Icon size={21} aria-hidden="true"/>{it.badge && <span className="absolute -right-1 -top-0.5 size-2.5 rounded-full border-2 border-white bg-emerald-500" aria-label="Active order"/>}</span>
-          {publicMode ? <QuickNavLabel label={it.label}/> : <span aria-live="polite" className="max-w-full break-words">{opening ? 'Opening…' : it.label}</span>}
+          {opening ? <span aria-live="polite" className="max-w-full break-words text-blue-700">{opening ? 'Opening…' : it.label}</span> : <QuickNavLabel label={it.label}/>}
         </Link>;
       })}
     </nav>
