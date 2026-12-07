@@ -10,7 +10,10 @@ test('footer and header use one native install prompt with device-specific fallb
  for(const s of [footer,header])assert.match(s,/from '@\/lib\/pwa\/install'/);
  assert.match(store,/window.addEventListener\('beforeinstallprompt'/);
  assert.match(store,/window.addEventListener\('appinstalled'/);
- assert.match(store,/!env.standalone && !installedEvent/);
+ assert.match(store,/env !== 'unknown' && env !== 'standalone' && !installedEvent/);
+ assert.match(store,/useSyncExternalStore\(subscribeEnvironment, readEnvironment, serverEnvironment\)/);
+ assert.match(store,/removeEventListener\?\.\('change', listener\)/);
+ assert.doesNotMatch(store,/setEnv\(/);
  assert.match(store,/deferredPrompt = null;\s+notifyInstall\(\);\s+try/);
  assert.match(footer,/<FooterInstallApp \/>/);
  assert.match(footer,/if \(!install.visible\) return null/);

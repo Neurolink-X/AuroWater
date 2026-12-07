@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 
 /* ───────────── Install app (PWA) store ─────────────
  * The browser fires `beforeinstallprompt` only once and often BEFORE React mounts.
@@ -61,6 +61,32 @@ export async function triggerInstall(): Promise<'native' | 'manual'> {
   }
 }
 
+type InstallEnvironment = Platform | 'standalone' | 'unknown';
+
+function serverEnvironment(): InstallEnvironment {
+  return 'unknown';
+}
+
+function readEnvironment(): InstallEnvironment {
+  if (typeof window === 'undefined') return 'unknown';
+  const nav = window.navigator as Navigator & { standalone?: boolean };
+  if (window.matchMedia?.('(display-mode: standalone)').matches || nav.standalone === true) return 'standalone';
+  const ua = nav.userAgent || '';
+  if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && nav.maxTouchPoints > 1)) return 'ios';
+  if (/Android/i.test(ua)) return 'android';
+  return 'desktop';
+}
+
+function subscribeEnvironment(listener: () => void) {
+  const mq = window.matchMedia?.('(display-mode: standalone)');
+  mq?.addEventListener?.('change', listener);
+  window.addEventListener('pageshow', listener);
+  return () => {
+    mq?.removeEventListener?.('change', listener);
+    window.removeEventListener('pageshow', listener);
+  };
+}
+
 export function useInstall() {
   const nativePrompt = useSyncExternalStore(
     subscribeInstall,
@@ -72,30 +98,11 @@ export function useInstall() {
     () => appInstalled,
     () => false
   );
-  const [env, setEnv] = useState<{ ready: boolean; standalone: boolean; platform: Platform }>({
-    ready: false,
-    standalone: false,
-    platform: 'desktop',
-  });
-
-  useEffect(() => {
-    const nav = window.navigator as Navigator & { standalone?: boolean };
-    const standalone =
-      (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches) ||
-      nav.standalone === true;
-    const ua = nav.userAgent || '';
-    const isIPadOS = /Macintosh/i.test(ua) && (nav.maxTouchPoints || 0) > 1;
-    const platform: Platform = /iPhone|iPad|iPod/i.test(ua) || isIPadOS
-      ? 'ios'
-      : /Android/i.test(ua)
-        ? 'android'
-        : 'desktop';
-    setEnv({ ready: true, standalone, platform });
-  }, []);
+  const env = useSyncExternalStore(subscribeEnvironment, readEnvironment, serverEnvironment);
 
   return {
-    visible: env.ready && !env.standalone && !installedEvent,
-    platform: env.platform,
+    visible: env !== 'unknown' && env !== 'standalone' && !installedEvent,
+    platform: env === 'unknown' || env === 'standalone' ? 'desktop' : env,
     hasNativePrompt: Boolean(nativePrompt),
   };
 }
