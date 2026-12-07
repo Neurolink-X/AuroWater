@@ -167,7 +167,7 @@ export const metadata: Metadata = {
     shortcut: [{ url: '/favicon.svg' }],
     apple: [
       {
-        url: '/icons/launch-v2/icon-512.png',
+        url: '/icons/launch-v3/icon-512.png',
         type: 'image/png',
         sizes: '512x512',
       },

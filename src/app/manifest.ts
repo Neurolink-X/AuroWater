@@ -12,7 +12,7 @@ const CITIES_AND =
     ? `${LIVE_CITIES.slice(0, -1).join(', ')} and ${LIVE_CITIES[LIVE_CITIES.length - 1]}`
     : LIVE_CITIES.join('');
 
-const ICON_192 = { src: '/icons/launch-v2/icon-192.png', sizes: '192x192', type: 'image/png' } as const;
+const ICON_192 = { src: '/icons/launch-v3/icon-192.png', sizes: '192x192', type: 'image/png' } as const;
 
 // Where the installed app opens. The default is the home page, exactly as before.
 // Returning customers open a lighter page faster: set NEXT_PUBLIC_PWA_START_PATH=/book in .env.
