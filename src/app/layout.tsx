@@ -5,7 +5,7 @@ import './globals.css';
 import AuthPkceBridge from '@/components/auth/AuthPkceBridge';
 import RootChrome from '@/components/layout/RootChrome';
 import ScrollReveal from '@/components/ScrollReveal';
-import { APPLE_STARTUP_IMAGES, LAUNCH_NAME } from '@/lib/pwa/launch-assets';
+import { APPLE_STARTUP_IMAGES, APP_NAME } from '@/lib/pwa/launch-assets';
 import { LanguageProvider } from '@/lib/i18n/LanguageContext';
 import { getSiteUrl } from '@/lib/env';
 import { canIndexDeployment } from '@/lib/seo-policy';
@@ -167,7 +167,7 @@ export const metadata: Metadata = {
     shortcut: [{ url: '/favicon.svg' }],
     apple: [
       {
-        url: '/icons/launch-v3/icon-512.png',
+        url: '/icons/launch-v4/icon-512.png',
         type: 'image/png',
         sizes: '512x512',
       },
@@ -182,7 +182,7 @@ export const metadata: Metadata = {
 
   appleWebApp: {
     capable: true,
-    title: LAUNCH_NAME,
+    title: APP_NAME,
     statusBarStyle: 'default',
     // Static startup artwork for supported iOS device sizes.
     startupImage: APPLE_STARTUP_IMAGES,

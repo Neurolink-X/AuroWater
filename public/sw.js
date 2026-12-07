@@ -18,7 +18,7 @@ const OFFLINE_URL = '/offline';
 const STATIC_LIMIT = 100;
 const IMAGE_LIMIT = 40;
 const MAX_IMAGE_CONTENT_LENGTH = 700 * 1024; // oversized images may use HTTP cache, not CacheStorage
-const CORE_ASSETS = ['/icons/launch-v3/icon-192.png', '/icons/icon-192x192.png', '/aurotap-mark.svg', '/splash-logo.svg'];
+const CORE_ASSETS = ['/icons/launch-v4/icon-192.png', '/icons/icon-192x192.png', '/aurotap-mark.svg', '/splash-logo.svg'];
 let maintenanceRunning = false;
 let lastMaintenance = 0;
 

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { LAUNCH_NAME, LAUNCH_ICONS } from '@/lib/pwa/launch-assets';
+import { APP_NAME, LAUNCH_ICONS } from '@/lib/pwa/launch-assets';
 
 import { LIVE_CITIES } from '@/app/(public)/services/services-data';
 
@@ -12,7 +12,7 @@ const CITIES_AND =
     ? `${LIVE_CITIES.slice(0, -1).join(', ')} and ${LIVE_CITIES[LIVE_CITIES.length - 1]}`
     : LIVE_CITIES.join('');
 
-const ICON_192 = { src: '/icons/launch-v3/icon-192.png', sizes: '192x192', type: 'image/png' } as const;
+const ICON_192 = { src: '/icons/launch-v4/icon-192.png', sizes: '192x192', type: 'image/png' } as const;
 
 // Where the installed app opens. The default is the home page, exactly as before.
 // Returning customers open a lighter page faster: set NEXT_PUBLIC_PWA_START_PATH=/book in .env.
@@ -34,8 +34,8 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     // Keep this value unchanged: browsers use it to recognise the installed app.
     id: '/?source=pwa',
-    name: LAUNCH_NAME,
-    short_name: LAUNCH_NAME,
+    name: APP_NAME,
+    short_name: APP_NAME,
     description: `Water delivered. Water problems solved. Book 20L water delivery and home water services in supported areas of ${CITIES_AND}. Check availability before booking.`,
     lang: 'en-IN',
     dir: 'ltr',
