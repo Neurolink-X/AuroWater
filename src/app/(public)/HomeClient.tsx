@@ -357,6 +357,28 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         .aw-home,.aw-home *,.aw-home *::before,.aw-home *::after{box-sizing:border-box}
         .aw-home{font-family:var(--font-body);background:#F8FAFC}
         .aw-home .font-display{font-family:var(--font-display)}
+        .aw-hero-copy,.aw-hero-visual{min-width:0}
+        .aw-hero-copy h1,.hero-sub{overflow-wrap:break-word}
+        .hero-eyebrow{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+        .hero-eyebrow .aw-live{flex-shrink:0}
+        .aw-hero-actions{min-width:0}
+        .aw-hero-actions>a{min-width:0;max-width:100%;min-height:48px;flex-wrap:wrap;justify-content:center}
+        .aw-price-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+        .aw-price-card{overflow:hidden;min-width:0}
+        .aw-price-card .aw-price-value{overflow-wrap:anywhere;white-space:normal}
+        .aw-price-card .aw-price-label{overflow-wrap:break-word}
+        @media (min-width:768px) and (max-width:1023px){.aw-price-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+        @media (min-width:1024px){.aw-hero-bg .hero-h{font-size:clamp(2.1rem,4vw,4.4rem)}.aw-hero-bg .hero-hi{font-size:clamp(1.8rem,3.4vw,3.4rem)}}
+        @media (max-width:359px){
+          .aw-hero-bg .aw-hero-actions>a{padding-inline:1rem}
+          .aw-hero-bg .hero-price-line{white-space:normal}
+          .aw-price-card{padding-inline:.75rem}
+          .aw-price-art{width:30px;height:30px}
+          .aw-price-card .aw-price-art-slot{right:-.125rem;top:-.125rem}
+          .aw-home #services .aw-glass{padding:1.25rem}
+          .aw-home .aw-tab{white-space:normal;padding-inline:.65rem}
+        }
+        @media (max-width:280px){.aw-price-grid{grid-template-columns:minmax(0,1fr)}}
         .hero-h{font-family:var(--font-display);font-weight:800;font-size:clamp(2.1rem,5.2vw,4.4rem);line-height:1.07;letter-spacing:-.5px;color:#fff;padding-block:.04em}
         .hero-hi{font-family:'Noto Sans Devanagari',system-ui,sans-serif;font-weight:700;font-size:clamp(1.8rem,5vw,3.4rem);line-height:1.35;color:#fff}
         .hero-acc{color:#94E8FF}
@@ -432,6 +454,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                   /* Mobile LCP must paint from SSR HTML, not await Framer Motion hydration. */
                   .aw-hero-copy,.aw-hero-visual{opacity:1!important;transform:none!important}
                 }
+        @media (max-width:359px){.aw-hero-bg .hero-price-line{white-space:normal}}
         .aw-campaign-rail{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding:5px 2px 14px}
         .aw-campaign-card{flex:0 0 min(84vw,340px);scroll-snap-align:start;position:relative;isolation:isolate;overflow:hidden}
         .aw-campaign-spark{position:absolute;right:18px;top:10px;font-size:27px;pointer-events:none;opacity:.7}
@@ -452,7 +475,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
               <div className="grid grid-cols-1 lg:grid-cols-[1.1fr,1fr] gap-7 lg:gap-12 items-center">
 
                 <div className="aw-hero-copy">
-                  <div className="hero-eyebrow"><span className="aw-live" aria-hidden="true" />Check live coverage in {LIVE_CITY_NAMES}</div>
+                  <div className="hero-eyebrow" role="status"><span className="aw-live" aria-hidden="true" />{directoryState === 'ready' && LIVE_CITIES.length > 0 ? `Check live coverage in ${LIVE_CITY_NAMES}` : directoryState === 'loading' ? 'Checking current city coverage…' : 'Check availability for your address'}</div>
                   <h1 className="mb-6">
                     <span className="hero-hi block">शुद्ध पानी। <span className="hero-acc">सीधे आपके दरवाज़े तक।</span></span>
                     {/* Keep mobile heading line-height stable during initial pricing verification. */}
@@ -462,12 +485,12 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                   <p className="hero-sub mb-8">
                     Order 20L RO cans, book a plumber or schedule water tank cleaning. See the price before you confirm, and lock your price with a monthly plan.
                   </p>
-                  <div className="flex flex-wrap gap-3 mb-8">
+                  <div className="aw-hero-actions flex flex-wrap gap-3 mb-8">
                     <BookingIntentLink href="/book?service=water_can" className="aw-btn px-7 py-3.5 text-sm sm:text-base">💧 Order Water</BookingIntentLink>
                     <BookingIntentLink href="/book?service=plumbing" className="aw-btn-ol px-6 py-3.5 text-sm sm:text-base">🔧 Book Plumber</BookingIntentLink>
                     <BookingIntentLink href="/book?service=tank_cleaning" className="aw-btn-ol px-6 py-3.5 text-sm sm:text-base">🧽 Clean My Tank</BookingIntentLink>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="aw-price-grid gap-3">
                     {[
                       [displayPrice(currentNormal), 'Normal RO · 20L'],
                       [displayPrice(currentChilled), 'Chilled RO · 20L'],
@@ -475,8 +498,8 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                       [displayPrice(currentTank), 'Tank cleaning from'],
                     ].map(([v, l], index) => (
                       <div key={l} className="aw-price-card min-w-0 rounded-xl border border-white/25 bg-white/[0.12] px-4 py-3">
-                        <div className={`flex min-h-7 items-center whitespace-nowrap font-black text-white ${!pricingReady && l !== 'Price lock on plans' ? 'text-sm' : 'text-xl'} relative`}><span className="relative z-10 min-w-0">{v}</span>{(pricingReady || index === 2) && v.length <= 5 && <span className="pointer-events-none absolute -right-1 -top-2 hidden min-[360px]:block"><PriceCardArt index={index}/></span>}</div>
-                        <div className="mt-1 text-xs text-blue-50">{l}</div>
+                        <div className={`flex min-h-7 items-center whitespace-nowrap font-black text-white ${!pricingReady && l !== 'Price lock on plans' ? 'text-sm' : 'text-xl'} relative`}><span className="aw-price-value relative z-10 min-w-0">{v}</span>{(pricingReady || index === 2) && v.length <= 5 && <span className="aw-price-art-slot pointer-events-none absolute -right-1 -top-2 hidden min-[320px]:block"><PriceCardArt index={index}/></span>}</div>
+                        <div className="aw-price-label mt-1 text-xs text-blue-50">{l}</div>
                       </div>
                     ))}
                   </div>

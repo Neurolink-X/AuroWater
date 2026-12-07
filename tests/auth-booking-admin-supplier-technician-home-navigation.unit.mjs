@@ -38,3 +38,15 @@ test('order and account loading boundaries use static page-shaped placeholders',
   assert.ok(loading.includes(label));assert.match(loading,/role="status"/);assert.doesNotMatch(loading,/use client|animate-pulse|setTimeout|fetch\(/);
  }
 });
+
+test('responsive hero keeps two readable cards in narrow and split desktop layouts and four only across wide tablet',()=>{
+ assert.match(home,/\.aw-price-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+ assert.match(home,/\(min-width:768px\) and \(max-width:1023px\)\{\.aw-price-grid\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+ assert.match(home,/\(max-width:280px\)\{\.aw-price-grid\{grid-template-columns:minmax\(0,1fr\)/);
+ assert.match(home,/\.aw-hero-actions>a\{[^}]*min-height:48px;flex-wrap:wrap/);
+ assert.match(home,/\.aw-hero-copy,\.aw-hero-visual\{min-width:0\}/);
+ assert.match(home,/min-\[320px\]:block/);
+ assert.match(home,/\(max-width:359px\)\{\.aw-hero-bg \.hero-price-line\{white-space:normal\}/);
+ assert.match(root,/pl-\[env\(safe-area-inset-left\)\]/);assert.match(root,/pr-\[env\(safe-area-inset-right\)\]/);
+ assert.match(root,/flex min-w-0 min-h-16/);
+});

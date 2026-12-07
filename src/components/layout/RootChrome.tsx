@@ -30,7 +30,7 @@ const CHROME_EXCLUDE_PREFIXES = [
 // Next's pending state gives immediate tap feedback without extra timers or a global loader.
 function QuickNavLabel({ label }: { label: string }) {
   const { pending } = useLinkStatus();
-  return <span aria-live="polite" className={pending ? 'text-blue-700' : undefined}>{pending ? 'Opening…' : label}</span>;
+  return <span aria-live="polite" className={pending ? 'max-w-full break-words text-blue-700' : 'max-w-full break-words'}>{pending ? 'Opening…' : label}</span>;
 }
 
 // Invoked only by navigation intent events, not during React rendering.
@@ -68,14 +68,14 @@ export default function RootChrome({ children }: { children: React.ReactNode }) 
       <main className="flex-1 pt-16">{children}</main>
       <Footer />
       <WhatsAppFAB />
-      {showBottomNav && <nav aria-label="Quick navigation" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+      {showBottomNav && <nav aria-label="Quick navigation" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-200 bg-white pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] md:hidden">
         {[
           {href:'/',label:'Home',Icon:Home,active:pathname==='/'},
           {href:'/services',label:'Services',Icon:LayoutGrid,active:pathname?.startsWith('/services')},
           {href:'/book',label:'Book',Icon:CalendarPlus,active:false},
           {href:'/customer/history',label:'Orders',Icon:ClipboardList,active:false},
           {href:'/customer/account',label:'Account',Icon:UserRound,active:false},
-        ].map(({href,label,Icon,active})=><Link key={href} href={href} prefetch={false} onPointerEnter={()=>warmPublicRoute(href,pathname,href=>router.prefetch(href))} onFocus={()=>warmPublicRoute(href,pathname,href=>router.prefetch(href))} onTouchStart={()=>warmPublicRoute(href,pathname,href=>router.prefetch(href))} aria-current={active?'page':undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold focus-visible:outline-2 focus-visible:outline-blue-700 active:bg-blue-50 ${active?'text-[#0754B8]':'text-slate-600'}`}><Icon size={21} aria-hidden="true"/><QuickNavLabel label={label}/></Link>)}
+        ].map(({href,label,Icon,active})=><Link key={href} href={href} prefetch={false} onPointerEnter={()=>warmPublicRoute(href,pathname,href=>router.prefetch(href))} onFocus={()=>warmPublicRoute(href,pathname,href=>router.prefetch(href))} onTouchStart={()=>warmPublicRoute(href,pathname,href=>router.prefetch(href))} aria-current={active?'page':undefined} className={`flex min-w-0 min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-center text-[11px] leading-tight font-semibold focus-visible:outline-2 focus-visible:outline-blue-700 active:bg-blue-50 ${active?'text-[#0754B8]':'text-slate-600'}`}><Icon size={21} aria-hidden="true"/><QuickNavLabel label={label}/></Link>)}
       </nav>}
     </div>
   );
