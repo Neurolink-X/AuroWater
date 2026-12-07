@@ -1,6 +1,22 @@
 /** Source-attributed headline briefs, never generated facts or copied articles. */
 export const WEEKLY_NEWS_CATEGORY = 'Weekly water news';
 export const NEWS_STATUS_SLUG = 'automation-water-news-status';
+export const WEEKLY_UPDATE_LABEL = 'Water & environment updates';
+
+// Presentation only: preserve stored titles, categories, dates and stable article URLs.
+export function weeklyUpdateTitle(post: { slug: string; title: string; category: string }): string {
+  if (post.category !== WEEKLY_NEWS_CATEGORY) return post.title;
+  const match = /^water-news-week-(\d{4}-\d{2}-\d{2})$/.exec(post.slug);
+  if (!match || post.title !== 'Water news: week of ' + match[1]) return post.title;
+  const week = new Date(match[1] + 'T00:00:00Z');
+  if (!Number.isFinite(week.getTime()) || week.toISOString().slice(0,10) !== match[1]) return post.title;
+  return 'Water insights: week of ' + new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(week);
+}
+
+export function weeklyUpdateHeadlines(post: { sections: ReadonlyArray<{ heading: string; paragraphs: readonly string[] }> }): string[] {
+  return post.sections.filter(section => section.paragraphs.some(p => p.startsWith('Source: ') && newsSourceLink(p.slice(8)) !== null))
+    .map(section => section.heading).filter(Boolean).slice(0, 3);
+}
 export const DAY_MS = 86_400_000;
 const IST_MS = 330 * 60_000;
 export const NEWS_HOSTS: Readonly<Record<string, string>> = {
