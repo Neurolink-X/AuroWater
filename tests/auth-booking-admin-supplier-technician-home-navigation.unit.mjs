@@ -79,3 +79,19 @@ test('empty directory is honest and founding registration refreshes authoritativ
  assert.match(home,/Number.isSafeInteger\(json.data\?\.count\)/);
  assert.doesNotMatch(home,/setFounding\(p => \(\{ count: \(p\?\.count/);
 });
+
+test('compact drawer retains role-aware authenticated destinations, guest access and customer-only tracking',()=>{
+ const header=readFileSync('src/components/layout/Header.tsx','utf8').split("\n// // 'use client';")[0];
+ const drawer=header.slice(header.indexOf('{/* Drawer */}'),header.indexOf('<InstallSheet open='));
+ assert.match(header,/const isCustomer = isLoggedIn && role === 'customer'/);
+ assert.match(header,/useActiveOrder\(Boolean\(hydrated && isCustomer\)\)/);
+ for(const role of ['admin','supplier','technician']) assert.ok(header.includes("if (role === '"+role+"') return '/"+role+"/dashboard'"));
+ assert.match(drawer,/\{hydrated && isLoggedIn && user \? \(/);
+ assert.match(drawer,/href=\{isCustomer \? "\/customer\/account" : dashboardHref\}/);
+ assert.match(drawer,/\{hydrated && isLoggedIn && \(/);
+ assert.match(drawer,/href=\{dashboardHref\}/);
+ assert.match(drawer,/\{!hydrated \? null : isLoggedIn \? \(/);
+ assert.match(drawer,/onClick=\{\(\) => void signOut\(\)\}/);
+ assert.match(drawer,/disabled=\{signingOut\}/);
+ for(const path of ['/auth/login','/auth/register']) assert.ok(drawer.includes('href="'+path+'"'));
+});

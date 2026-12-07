@@ -27,10 +27,20 @@ test('service glyphs and mobile account shortcuts keep the existing service and 
  const quick=header.indexOf('aria-label="Account shortcuts"');
  const service=header.indexOf('aria-labelledby="drawer-book"');
  const footer=header.indexOf('{/* Sticky footer actions */}');
- assert.ok(quick>0 && quick<service && service<footer);
- for(const path of ['/customer/history','/customer/addresses','/customer/account','/notifications']) assert.ok(header.includes(path));
- assert.match(header,/isCustomer && <Link href="\/customer\/history"/);
- assert.match(header,/isCustomer && <Link href="\/customer\/addresses"/);
+ const mobile=header.slice(header.indexOf('{/* Drawer */}'),header.indexOf('<InstallSheet open='));
+ const nav=header.indexOf('<nav aria-label="Mobile">');
+ const support=header.indexOf('href={WHATSAPP_HREF}',quick);
+ assert.ok(service>0 && service<nav && nav<quick && quick<support && support<footer);
+ assert.match(mobile,/href=\{dashboardHref\}/);
+ assert.match(mobile,/href="\/notifications"/);
+ assert.doesNotMatch(mobile,/href="\/customer\/(?:history|addresses)"/);
+ const account=readFileSync('src/app/customer/account/page.tsx','utf8').split('\n// type AccountSettings')[0];
+ const bottom=readFileSync('src/components/customer/BottomNav.tsx','utf8').split('\n// ')[0];
+ assert.match(account,/href="\/customer\/addresses"/);
+ assert.match(account,/href="\/customer\/history"/);
+ assert.match(bottom,/trackingHref \?\? '\/customer\/history'/);
+ assert.match(bottom,/href:'\/customer\/account'/);
+ assert.match(mobile,/href=\{\x60\/customer\/track\/\$\{activeOrder\.id\}\x60\}/);
  assert.match(header,/onClick=\{\(\) => void signOut\(\)\}/);
 });
 
@@ -64,7 +74,11 @@ test('identity card identifies the user and labels the actual role-aware destina
  const card=header.slice(header.indexOf('href={isCustomer ? "/customer/account" : dashboardHref}'),header.indexOf('{activeOrder ?',header.indexOf('href={isCustomer ? "/customer/account" : dashboardHref}')));
  assert.match(card,/\{displayName\}/);
  assert.match(card,/isCustomer \? 'My account' : 'Dashboard'/);
- assert.match(card,/\{user\.email\}/);
+ assert.doesNotMatch(card,/user\.email/);
+ assert.match(card,/line-clamp-2/);
+ assert.match(card,/overflow-wrap:anywhere/);
+ assert.match(card,/title=\{displayName\}/);
  assert.match(card,/prefetch=\{false\}/);
- assert.match(header,/min-\[320px\]:grid-cols-2/);
+ assert.match(header,/w-\[22rem\] max-w-\[92vw\]/);
+ assert.match(header,/min-\[360px\]:grid-cols-2/);
 });
