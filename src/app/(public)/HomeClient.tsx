@@ -340,9 +340,6 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         .hero-h{font-family:var(--font-display);font-weight:800;font-size:clamp(2.1rem,5.2vw,4.4rem);line-height:1.07;letter-spacing:-.5px;color:#fff;padding-block:.04em}
         .hero-hi{font-family:'Noto Sans Devanagari',system-ui,sans-serif;font-weight:700;font-size:clamp(1.8rem,5vw,3.4rem);line-height:1.35;color:#fff}
         .hero-acc{color:#E0F2FE}
-        .aw-hero-copy h1{text-shadow:0 2px 12px rgba(3,24,62,.22)}
-        .hero-price-line .hero-price{color:#FFE08A;font-weight:800}
-        .aw-hero-bg .hero-services{font-size:clamp(1.35rem,3.1vw,2.65rem);font-weight:700;line-height:1.2;letter-spacing:-.025em;color:#E0F2FE}
         .hero-sub{font-size:clamp(.95rem,1.8vw,1.15rem);line-height:1.65;color:#F1F8FF;max-width:34rem}
         .hero-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:5px 14px;border-radius:99px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.32);font-size:11px;font-weight:700;color:#FFFFFF;margin-bottom:18px}
         @keyframes aw-mql{from{transform:translateX(0)}to{transform:translateX(-50%)}}
@@ -381,6 +378,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         .aw-input{background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:12px 16px;font-size:.875rem;color:#0f172a;width:100%;outline:none}
         .aw-input:focus{border-color:#0ea5e9;box-shadow:0 0 0 3px rgba(14,165,233,.15)}
         .aw-hero-bg{background:linear-gradient(135deg,#0754B8 0%,#064A9B 60%,#08376E 100%)}
+        .aw-hero-bg::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(3,24,62,.36) 0,rgba(3,24,62,.26) 260px,transparent 480px)}
         .aw-hero-bg .aw-btn{background:#FFFFFF;color:#0754B8;box-shadow:0 4px 12px rgba(0,0,0,.13)}
         .aw-hero-bg .aw-btn:hover{background:#EAF5FF}
         .aw-home #services .aw-glass,.aw-home #how-it-works .aw-glass{background:#FFFFFF;border-color:#D8E6F5;box-shadow:0 4px 14px rgba(11,48,100,.05)}
@@ -402,7 +400,6 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                   /* Keep the actual short water price attached to its label at narrow screen widths. */
                   .aw-hero-bg .hero-price-line{font-size:clamp(1.25rem,6.85vw,2.6rem);letter-spacing:-.035em;white-space:nowrap}
                   .aw-hero-bg .hero-hi{font-size:clamp(1.75rem,7vw,2.6rem)}
-                  .aw-hero-bg .hero-services{font-size:clamp(1.25rem,5.4vw,1.85rem);line-height:1.25}
                   /* Mobile LCP must paint from SSR HTML, not await Framer Motion hydration. */
                   .aw-hero-copy,.aw-hero-visual{opacity:1!important;transform:none!important}
                 }
@@ -430,8 +427,8 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                   <h1 className="mb-6">
                     <span className="hero-hi block">शुद्ध पानी। <span className="hero-acc">सीधे आपके दरवाज़े तक।</span></span>
                     {/* Keep mobile heading line-height stable during initial pricing verification. */}
-                    <span className="hero-h hero-price-line block mt-2">RO Water from{' '}<span className="hero-price inline whitespace-nowrap" aria-live="polite">{pricingReady ? `${displayPrice(currentNormal)},` : <span className="opacity-60" aria-label={pricingError ? 'Check live price during booking' : 'Loading live price'}>…</span>}</span></span>
-                    <span className="hero-h hero-services block mt-3">Plumber &amp; Tank Cleaning too.</span>
+                    <span className="hero-h hero-price-line block mt-2">RO Water from{' '}<span className="inline whitespace-nowrap" aria-live="polite">{pricingReady ? `${displayPrice(currentNormal)},` : <span className="opacity-60" aria-label={pricingError ? 'Check live price during booking' : 'Loading live price'}>…</span>}</span></span>
+                    <span className="hero-h block mt-1 hero-acc">Plumber &amp; Tank Cleaning too.</span>
                   </h1>
                   <p className="hero-sub mb-8">
                     Order 20L RO cans, book a plumber or schedule water tank cleaning. See the price before you confirm, and lock your price with a monthly plan.
