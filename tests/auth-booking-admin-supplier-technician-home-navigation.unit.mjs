@@ -11,7 +11,8 @@ test('public mobile navigation respects existing protected routes and does not d
  assert.match(root,/prefetch=\{false\}/);
  assert.match(root,/useLinkStatus\(\)/);
  assert.match(root,/router\.prefetch\(href\)/);
- assert.match(root,/onTouchStart=\{\(\)=>warmPublicRoute\(href\)\}/);
+ assert.match(root,/onTouchStart=\{\(\)=>warmPublicRoute\(href,pathname,href=>router\.prefetch\(href\)\)\}/);
+ assert.ok(root.indexOf('function warmPublicRoute') < root.indexOf('export default function RootChrome'));
  assert.ok(root.includes("['/', '/services', '/book'].includes(href)"));
  assert.match(root,/30_000/);
  assert.ok(root.includes('env(safe-area-inset-bottom)'));
@@ -22,6 +23,7 @@ test('price card art is decorative and uses verified dynamic prices with no anim
  assert.match(home,/function PriceCardArt/);
  assert.match(home,/aria-hidden="true" className="aw-price-art"/);
  assert.match(home,/price-card-products-v1\.webp/);
+ assert.match(home,/mask-image:radial-gradient/);
  assert.match(home,/pointer-events-none absolute -right-1 -top-2/);
  assert.ok(readFileSync("public/images/price-card-products-v1.webp").length <= 4096);
  assert.match(home,/\(pricingReady \|\| index === 2\)/);

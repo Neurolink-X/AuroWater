@@ -33,17 +33,19 @@ function QuickNavLabel({ label }: { label: string }) {
   return <span aria-live="polite" className={pending ? 'text-blue-700' : undefined}>{pending ? 'Opening…' : label}</span>;
 }
 
+// Invoked only by navigation intent events, not during React rendering.
+const warmedPublicRoutes = new Map<string, number>();
+function warmPublicRoute(href: string, pathname: string | null, prefetch: (href: string) => void) {
+  if (href === pathname || !['/', '/services', '/book'].includes(href)) return;
+  const now = Date.now();
+  if (now - (warmedPublicRoutes.get(href) ?? 0) < 30_000) return;
+  warmedPublicRoutes.set(href, now);
+  try { prefetch(href); } catch { /* native Link navigation still works */ }
+}
+
 export default function RootChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const warmed = React.useRef(new Map<string, number>());
-  const warmPublicRoute = (href: string) => {
-    if (href === pathname || !['/', '/services', '/book'].includes(href)) return;
-    const now = Date.now();
-    if (now - (warmed.current.get(href) ?? 0) < 30_000) return;
-    warmed.current.set(href, now);
-    try { router.prefetch(href); } catch { /* native Link navigation still works */ }
-  };
   const suppressChrome = CHROME_EXCLUDE_PREFIXES.some((prefix) => pathname?.startsWith(prefix));
 
   if (suppressChrome) {
@@ -73,7 +75,7 @@ export default function RootChrome({ children }: { children: React.ReactNode }) 
           {href:'/book',label:'Book',Icon:CalendarPlus,active:false},
           {href:'/customer/history',label:'Orders',Icon:ClipboardList,active:false},
           {href:'/customer/account',label:'Account',Icon:UserRound,active:false},
-        ].map(({href,label,Icon,active})=><Link key={href} href={href} prefetch={false} onPointerEnter={()=>warmPublicRoute(href)} onFocus={()=>warmPublicRoute(href)} onTouchStart={()=>warmPublicRoute(href)} aria-current={active?'page':undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold focus-visible:outline-2 focus-visible:outline-blue-700 active:bg-blue-50 ${active?'text-[#0754B8]':'text-slate-600'}`}><Icon size={21} aria-hidden="true"/><QuickNavLabel label={label}/></Link>)}
+        ].map(({href,label,Icon,active})=><Link key={href} href={href} prefetch={false} onPointerEnter={()=>warmPublicRoute(href,pathname,href=>router.prefetch(href))} onFocus={()=>warmPublicRoute(href,pathname,href=>router.prefetch(href))} onTouchStart={()=>warmPublicRoute(href,pathname,href=>router.prefetch(href))} aria-current={active?'page':undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold focus-visible:outline-2 focus-visible:outline-blue-700 active:bg-blue-50 ${active?'text-[#0754B8]':'text-slate-600'}`}><Icon size={21} aria-hidden="true"/><QuickNavLabel label={label}/></Link>)}
       </nav>}
     </div>
   );

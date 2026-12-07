@@ -359,12 +359,13 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         .aw-home .font-display{font-family:var(--font-display)}
         .hero-h{font-family:var(--font-display);font-weight:800;font-size:clamp(2.1rem,5.2vw,4.4rem);line-height:1.07;letter-spacing:-.5px;color:#fff;padding-block:.04em}
         .hero-hi{font-family:'Noto Sans Devanagari',system-ui,sans-serif;font-weight:700;font-size:clamp(1.8rem,5vw,3.4rem);line-height:1.35;color:#fff}
-        .hero-acc{color:#A5E0FF}
-        .aw-price-art{display:block;width:40px;height:40px;pointer-events:none;background-image:url('/images/price-card-products-v1.webp');background-size:400% 100%;background-repeat:no-repeat;transition:transform .18s ease-out}
+        .hero-acc{color:#94E8FF}
+        .aw-hero-copy h1{text-shadow:0 2px 7px rgba(0,22,63,.34)}
+        .aw-price-art{display:block;width:40px;height:40px;pointer-events:none;background-image:url('/images/price-card-products-v1.webp');background-size:400% 100%;background-repeat:no-repeat;border-radius:7px;mask-image:radial-gradient(ellipse 73% 74% at center,#000 57%,transparent 100%);transition:transform .18s ease-out}
         @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.aw-price-card:hover .aw-price-art{transform:translateY(-2px)}}
         @media (min-width:1024px) and (max-width:1279px){.aw-price-art{width:26px;height:26px}}
         @media (prefers-reduced-motion:reduce){.aw-price-art{transition:none}}
-        .hero-sub{font-size:clamp(.95rem,1.8vw,1.15rem);line-height:1.65;color:#F1F8FF;max-width:34rem}
+        .hero-sub{font-size:clamp(.95rem,1.8vw,1.15rem);line-height:1.65;color:#FFFFFF;max-width:34rem;text-shadow:0 1px 4px rgba(0,22,63,.28)}
         .hero-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:5px 14px;border-radius:99px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.32);font-size:11px;font-weight:700;color:#FFFFFF;margin-bottom:18px}
         @keyframes aw-mql{from{transform:translateX(0)}to{transform:translateX(-50%)}}
         @keyframes aw-mqr{from{transform:translateX(-50%)}to{transform:translateX(0)}}
@@ -402,9 +403,13 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         .aw-input{background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:12px 16px;font-size:.875rem;color:#0f172a;width:100%;outline:none}
         .aw-input:focus{border-color:#0ea5e9;box-shadow:0 0 0 3px rgba(14,165,233,.15)}
         .aw-hero-bg{background:linear-gradient(135deg,#0754B8 0%,#064A9B 60%,#08376E 100%)}
-        .aw-hero-bg::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(3,24,62,.36) 0,rgba(3,24,62,.26) 260px,transparent 480px)}
-        .aw-hero-bg .aw-btn{background:#FFFFFF;color:#0754B8;box-shadow:0 4px 12px rgba(0,0,0,.13)}
+        .aw-hero-bg::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(3,24,62,.44) 0,rgba(3,24,62,.30) 260px,transparent 480px)}
+        .aw-hero-bg .aw-btn{background:#FFFFFF;color:#083B80;box-shadow:0 4px 0 rgba(0,30,74,.30),0 7px 13px rgba(0,25,65,.22)}
         .aw-hero-bg .aw-btn:hover{background:#EAF5FF}
+        .aw-hero-bg .aw-btn-ol{background:#124F96;border-color:#C5E8FF;color:#FFFFFF;font-weight:700;box-shadow:0 3px 0 rgba(0,30,74,.26),0 6px 12px rgba(0,25,65,.16)}
+        .aw-hero-bg .aw-btn-ol:hover{background:#185CA7}
+        .aw-hero-bg .aw-btn:active,.aw-hero-bg .aw-btn-ol:active{box-shadow:0 2px 5px rgba(0,25,65,.24);transform:translateY(1px)}
+        @media (prefers-reduced-motion:reduce){.aw-hero-bg .aw-btn,.aw-hero-bg .aw-btn-ol{transition:none;transform:none}}
         .aw-home #services .aw-glass,.aw-home #how-it-works .aw-glass{background:#FFFFFF;border-color:#D8E6F5;box-shadow:0 4px 14px rgba(11,48,100,.05)}
         .aw-home #services .aw-tab{background:#FFFFFF;border-color:#CADCF0;color:#124B85;min-height:44px}
         .aw-home #services .aw-tab.active{background:#0754B8;color:#FFFFFF;border-color:#0754B8}
