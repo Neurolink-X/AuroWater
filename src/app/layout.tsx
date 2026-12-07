@@ -163,16 +163,16 @@ export const metadata: Metadata = {
   /* ── Browser icons ──────────────────────────────────────────────────── */
 
   icons: {
-    icon: [{ url: '/favicon.svg', type: 'image/svg+xml', sizes: 'any' }],
-    shortcut: [{ url: '/favicon.svg' }],
+    icon: [{ url: '/brand/aurotap-v5-mark.svg', type: 'image/svg+xml', sizes: 'any' }],
+    shortcut: [{ url: '/brand/aurotap-v5-mark.svg' }],
     apple: [
       {
-        url: '/icons/launch-v4/icon-512.png',
+        url: '/icons/launch-v5/icon-512.png',
         type: 'image/png',
         sizes: '512x512',
       },
     ],
-    other: [{ rel: 'mask-icon', url: '/favicon.svg', color: '#2563EB' }],
+    other: [{ rel: 'mask-icon', url: '/brand/aurotap-v5-mark.svg', color: '#2563EB' }],
   },
 
   /* ── PWA ────────────────────────────────────────────────────────────── */
@@ -622,8 +622,8 @@ export default function RootLayout({
 //   /* ── Browser icons ──────────────────────────────────────────────────── */
 
 //   icons: {
-//     icon: [{ url: '/favicon.svg', type: 'image/svg+xml', sizes: 'any' }],
-//     shortcut: [{ url: '/favicon.svg' }],
+//     icon: [{ url: '/brand/aurotap-v5-mark.svg', type: 'image/svg+xml', sizes: 'any' }],
+//     shortcut: [{ url: '/brand/aurotap-v5-mark.svg' }],
 //     apple: [
 //       {
 //         url: '/icons/icon-512x512.png',
@@ -631,7 +631,7 @@ export default function RootLayout({
 //         sizes: '512x512',
 //       },
 //     ],
-//     other: [{ rel: 'mask-icon', url: '/favicon.svg', color: '#2563EB' }],
+//     other: [{ rel: 'mask-icon', url: '/brand/aurotap-v5-mark.svg', color: '#2563EB' }],
 //   },
 
 //   /* ── PWA ────────────────────────────────────────────────────────────── */

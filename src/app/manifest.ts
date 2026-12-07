@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { APP_NAME, LAUNCH_ICONS } from '@/lib/pwa/launch-assets';
+import { APP_NAME, LAUNCH_ICONS, NATIVE_LAUNCH_BACKGROUND } from '@/lib/pwa/launch-assets';
 
 import { LIVE_CITIES } from '@/app/(public)/services/services-data';
 
@@ -12,7 +12,7 @@ const CITIES_AND =
     ? `${LIVE_CITIES.slice(0, -1).join(', ')} and ${LIVE_CITIES[LIVE_CITIES.length - 1]}`
     : LIVE_CITIES.join('');
 
-const ICON_192 = { src: '/icons/launch-v4/icon-192.png', sizes: '192x192', type: 'image/png' } as const;
+const ICON_192 = { src: '/icons/launch-v5/icon-192.png', sizes: '192x192', type: 'image/png' } as const;
 
 // Where the installed app opens. The default is the home page, exactly as before.
 // Returning customers open a lighter page faster: set NEXT_PUBLIC_PWA_START_PATH=/book in .env.
@@ -48,7 +48,7 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: 'portrait',
 
     // Match native launch artwork and page background.
-    background_color: BRAND_LIGHT,
+    background_color: NATIVE_LAUNCH_BACKGROUND,
     theme_color: BRAND_LIGHT,
 
     categories: ['shopping', 'lifestyle', 'utilities', 'business'],

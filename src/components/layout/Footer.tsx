@@ -343,8 +343,8 @@ export default function Footer() {
             {/* Brand */}
             <div className="col-span-2 min-w-0 lg:col-span-1">
               <Link href="/" aria-label="AuroTap home" className={`inline-flex items-center gap-2.5 rounded-lg ${FOCUS}`}>
-                <Image src="/aurotap-mark.svg" width={36} height={36} alt="" className="size-9 shrink-0 rounded-xl bg-white/10 p-0.5" />
-                <span className="text-xl font-extrabold tracking-tight text-white">AuroTap</span>
+                <Image src="/brand/aurotap-v5-mark.svg" width={36} height={36} alt="" className="size-9 shrink-0 rounded-xl" unoptimized />
+                <Image src="/brand/aurotap-v5-wordmark-light.svg" width={110} height={25} alt="" className="h-auto w-[110px] max-w-full" unoptimized />
               </Link>
               <p className="mt-3 max-w-xs text-sm leading-6 text-slate-300">
                 Water delivered. Water problems solved. Order water and book trusted home water services in supported areas.

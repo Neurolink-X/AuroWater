@@ -7,7 +7,7 @@
  * - The offline shell lives in a separate protected cache.
  * - Only caches with our exact prefix are ever retired.
  */
-const VERSION = 'v5';
+const VERSION = 'v6';
 const SHELL_CACHE = `aurowater-shell-${VERSION}`;
 const STATIC_CACHE = `aurowater-static-${VERSION}`;
 const IMAGE_CACHE = `aurowater-images-${VERSION}`;
@@ -18,7 +18,7 @@ const OFFLINE_URL = '/offline';
 const STATIC_LIMIT = 100;
 const IMAGE_LIMIT = 40;
 const MAX_IMAGE_CONTENT_LENGTH = 700 * 1024; // oversized images may use HTTP cache, not CacheStorage
-const CORE_ASSETS = ['/icons/launch-v4/icon-192.png', '/icons/icon-192x192.png', '/aurotap-mark.svg', '/splash-logo.svg'];
+const CORE_ASSETS = ['/icons/launch-v5/icon-192.png', '/icons/icon-192x192.png', '/aurotap-mark.svg', '/splash-logo.svg', '/brand/aurotap-v5-mark.svg', '/brand/aurotap-v5-wordmark-light.svg'];
 let maintenanceRunning = false;
 let lastMaintenance = 0;
 
@@ -206,7 +206,7 @@ self.addEventListener('push', event => {
   event.waitUntil(self.registration.showNotification(title, {
     body,
     tag,
-    icon: '/icons/icon-192x192.png',
+    icon: '/icons/launch-v5/icon-192.png',
     badge: '/icons/icon-192x192.png',
     data: { url: safePushPath(data.url) },
   }));

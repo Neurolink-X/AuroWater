@@ -16,7 +16,7 @@ test('public header uses one current brand across mobile and native install help
  assert.doesNotMatch(header,/AuroWater|Aurotap/);
  assert.match(header,/aria-label="AuroTap home"/);
  assert.match(header,/min-\[320px\]:block/);
- assert.match(header,/Auro<span[^>]*>Tap<\/span>/);
+ assert.match(header,/\/brand\/aurotap-v5-wordmark-light\.svg/);
  assert.match(header,/Install AuroTap app/);
  const history=readFileSync('src/app/customer/history/page.tsx','utf8');
  assert.match(history,/href="\/"\s+className="inline-flex min-h-9[^"]*"\s*>\s*← Home/);
