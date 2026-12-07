@@ -373,7 +373,6 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
           .aw-hero-bg .aw-hero-actions>a{padding-inline:1rem}
           .aw-hero-bg .hero-price-line{white-space:normal}
           .aw-price-card{padding-inline:.75rem}
-          .aw-price-art{width:30px;height:30px}
           .aw-price-card .aw-price-art-slot{right:-.125rem;top:-.125rem}
           .aw-home #services .aw-glass{padding:1.25rem}
           .aw-home .aw-tab{white-space:normal;padding-inline:.65rem}
@@ -386,6 +385,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         .aw-price-art{display:block;width:40px;height:40px;pointer-events:none;background-image:url('/images/price-card-products-v1.webp');background-size:400% 100%;background-repeat:no-repeat;border-radius:7px;mask-image:radial-gradient(ellipse 73% 74% at center,#000 57%,transparent 100%);transition:transform .18s ease-out}
         @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.aw-price-card:hover .aw-price-art{transform:translateY(-2px)}}
         @media (min-width:1024px) and (max-width:1279px){.aw-price-art{width:26px;height:26px}}
+        @media (max-width:359px){.aw-price-art{width:30px;height:30px}}
         @media (prefers-reduced-motion:reduce){.aw-price-art{transition:none}}
         .hero-sub{font-size:clamp(.95rem,1.8vw,1.15rem);line-height:1.65;color:#FFFFFF;max-width:34rem;text-shadow:0 1px 4px rgba(0,22,63,.28)}
         .hero-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:5px 14px;border-radius:99px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.32);font-size:11px;font-weight:700;color:#FFFFFF;margin-bottom:18px}
