@@ -142,6 +142,7 @@ const CROSS_ROLE_IMPACT = Object.freeze([
  */
 export const EXPLICIT_RUNTIME_OWNERS = Object.freeze({
   'src/app/icons/launch-v1/[asset]/route.tsx': ['auth', 'booking'],
+  'src/app/icons/launch-v2/[asset]/route.tsx': ['auth', 'booking'],
   'src/app/layout.tsx': ['auth', 'booking'],
   'src/app/loading.tsx': ['auth', 'booking'],
   'src/app/manifest.ts': ['auth', 'booking'],
