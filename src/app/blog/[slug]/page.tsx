@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { GUIDE_POSTS } from '@/lib/blog/posts';
 import { findPublishedGuide, allPublishedGuides } from '@/lib/blog/managed-posts';
 import { getSiteUrl } from '@/lib/env';
-import { WEEKLY_NEWS_CATEGORY, newsSourceLink } from '@/lib/blog/weekly-news';
+import { WEEKLY_NEWS_CATEGORY, WEEKLY_UPDATE_LABEL, weeklyUpdateTitle, newsSourceLink } from '@/lib/blog/weekly-news';
 
 export const revalidate = 3600;
 type Props = { params: Promise<{ slug: string }> };
@@ -15,18 +15,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = await findPublishedGuide(slug);
   if (!post) return { robots: { index: false, follow: false } };
-  return { title: `${post.title} | AuroTap`, description: post.description,
+  const title = weeklyUpdateTitle(post);
+  return { title: `${title} | AuroTap`, description: post.description,
     alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: { title: post.title, description: post.description, type: 'article', publishedTime: post.publishAt, modifiedTime: post.updatedAt, url: `/blog/${post.slug}`, ...(post.coverImage ? { images: [{ url: post.coverImage, width: 1200, height: 630, alt: post.title }] } : {}) },
+    openGraph: { title, description: post.description, type: 'article', publishedTime: post.publishAt, modifiedTime: post.updatedAt, url: `/blog/${post.slug}`, ...(post.coverImage ? { images: [{ url: post.coverImage, width: 1200, height: 630, alt: post.title }] } : {}) },
   };
 }
 export default async function BlogArticle({ params }: Props) {
   const { slug } = await params;
   const post = await findPublishedGuide(slug);
   if (!post) notFound();
+  const title = weeklyUpdateTitle(post);
+  const isWeeklyUpdate = post.category === WEEKLY_NEWS_CATEGORY;
   const related = (await allPublishedGuides()).filter(item => item.slug !== slug).slice(0, 2);
   const words = post.sections.reduce((n, section) => n + section.paragraphs.join(' ').split(/\s+/).length, 0);
-  const jsonLd = { '@context': 'https://schema.org', '@type': 'Article', headline: post.title, description: post.description,
+  const jsonLd = { '@context': 'https://schema.org', '@type': 'Article', headline: title, description: post.description,
     datePublished: post.publishAt, dateModified: post.updatedAt,
     ...(post.coverImage ? { image: `${getSiteUrl().replace(/\/+$/, '')}${post.coverImage}` } : {}),
     author: { '@type': 'Organization', name: 'AuroTap' }, publisher: { '@type': 'Organization', name: 'AuroTap' },
@@ -34,10 +37,10 @@ export default async function BlogArticle({ params }: Props) {
   };
   return <main className="min-h-[70vh] bg-slate-50 text-slate-900">
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-      <nav aria-label="Breadcrumb" className="text-sm text-teal-700"><Link href="/blog" className="font-semibold hover:underline">← All guides</Link></nav>
+      <nav aria-label="Breadcrumb" className="text-sm text-teal-700"><Link href="/blog" className="font-semibold hover:underline">← All articles</Link></nav>
       <header className="mx-auto mt-10 max-w-3xl">
-        <p className="text-xs font-bold uppercase tracking-[.15em] text-teal-700">{post.category}</p>
-        <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">{post.title}</h1>
+        <p className="text-xs font-bold uppercase tracking-[.15em] text-teal-700">{isWeeklyUpdate ? WEEKLY_UPDATE_LABEL : post.category}</p>
+        <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">{title}</h1>
         <p className="mt-6 text-lg leading-8 text-slate-600 sm:text-xl">{post.description}</p>
         <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-slate-200 py-4 text-sm text-slate-600">
           <span className="font-semibold text-slate-800">{post.category === WEEKLY_NEWS_CATEGORY ? 'AuroTap · Source-attributed news brief' : 'AuroTap Editorial'}</span>
@@ -74,9 +77,9 @@ export default async function BlogArticle({ params }: Props) {
       {related.length > 0 && <section className="mx-auto mt-14 max-w-5xl border-t border-slate-200 pt-10">
         <h2 className="text-2xl font-extrabold">Keep reading</h2>
         <div className="mt-6 grid gap-5 sm:grid-cols-2">{related.map(item => <Link key={item.slug} href={`/blog/${item.slug}`} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-teal-300 hover:shadow-md">
-          <span className="text-xs font-bold uppercase tracking-wide text-teal-700">{item.category}</span>
-          <h3 className="mt-3 text-lg font-bold">{item.title}</h3>
-          <span className="mt-4 inline-block text-sm font-bold text-teal-700">Read guide →</span>
+          <span className="text-xs font-bold uppercase tracking-wide text-teal-700">{item.category === WEEKLY_NEWS_CATEGORY ? WEEKLY_UPDATE_LABEL : item.category}</span>
+          <h3 className="mt-3 text-lg font-bold">{weeklyUpdateTitle(item)}</h3>
+          <span className="mt-4 inline-block text-sm font-bold text-teal-700">{item.category === WEEKLY_NEWS_CATEGORY ? "Read update →" : "Read guide →"}</span>
         </Link>)}</div>
       </section>}
     </div>
