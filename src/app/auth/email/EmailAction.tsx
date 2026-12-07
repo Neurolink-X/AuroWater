@@ -12,6 +12,8 @@ export default function EmailAction(){
  const pending=useRef(false);
  useEffect(()=>{
   if(initialized.current)return;
+  const frame=window.requestAnimationFrame(()=>{
+  if(initialized.current)return;
   initialized.current=true;
   const q=new URLSearchParams(window.location.search),type=q.get('type'),hash=q.get('token_hash')??'';
   if(q.get('status')==='email-change-pending'){setState('email-change-pending');return;}
@@ -19,6 +21,8 @@ export default function EmailAction(){
   if(type&&Object.hasOwn(ACTIONS,type)&&/^[a-zA-Z0-9_-]{20,256}$/.test(hash)){token.current=hash;setKind(type as Kind);setState('ready');}
   else setState('expired');
   window.history.replaceState({},'', '/auth/email');
+  });
+  return()=>window.cancelAnimationFrame(frame);
  },[]);
  function proceed(){
   if(!token.current||pending.current)return;

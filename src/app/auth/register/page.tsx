@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
@@ -18,6 +18,7 @@ import { createClient } from '@/utils/supabase/client';
 import GoogleAuthButton from '@/components/auth/GoogleAuthButton';
 import { CUSTOMER_CITIES } from '@/lib/auth/google-customer';
 import { bookingReturnPath, resumeGuestBooking } from '@/lib/auth/booking-handoff';
+import { professionalErrorStep, professionalScopeErrors, professionalPasswordErrors, type ProfessionalStep } from '@/lib/auth/professional-registration';
 
 const SERVICE_CITIES = CUSTOMER_CITIES;
 
@@ -150,6 +151,9 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [professionalStep, setProfessionalStep] = useState<ProfessionalStep>(1);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  const submitting = useRef(false);
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] =
@@ -278,6 +282,7 @@ export default function RegisterPage() {
     if (loading) return;
 
     setRole(nextRole);
+    setProfessionalStep(1);
     setError(null);
     setFieldErrors({});
     setShowPassword(false);
@@ -305,7 +310,32 @@ export default function RegisterPage() {
   }
 
   setFieldErrors(nextErrors);
+  if (role !== 'customer') goProfessionalStep(professionalErrorStep(Object.keys(nextErrors)));
 };
+
+  function goProfessionalStep(step: ProfessionalStep) {
+    setProfessionalStep(step);
+    setShowPassword(false);
+    setShowConfirmPassword(false);
+    window.requestAnimationFrame(() => stepHeading.current?.focus());
+  }
+
+  function advanceProfessionalStep() {
+    if (role === 'customer' || professionalStep === 3 || loading) return;
+    const errors: FieldErrors = {};
+    if (professionalStep === 1) {
+      const result = professionalSchema.pick({ fullName: true, email: true, phone: true, city: true }).safeParse(role === 'technician'
+        ? {fullName:techFullName,email:techEmail,phone:normalizePhone(techPhone),city:techCity}
+        : {fullName:supplierOwnerName,email:supplierEmail,phone:normalizePhone(supplierPhone),city:supplierCity});
+      if (!result.success) for (const issue of result.error.issues) errors[String(issue.path[0])] = issue.message;
+    } else {
+      Object.assign(errors, professionalScopeErrors(role, supplierBusinessName, selectedSkills, selectedTechCities));
+    }
+    setFieldErrors(errors);
+    setError(Object.values(errors)[0] ?? null);
+    if (Object.keys(errors).length) {stepHeading.current?.focus();return;}
+    goProfessionalStep(professionalStep === 1 ? 2 : 3);
+  }
 
   const finishRegistration = async (
     reg:
@@ -354,8 +384,10 @@ export default function RegisterPage() {
   const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
 
-    if (loading) return;
+    if (loading || submitting.current) return;
+    if (role !== 'customer' && professionalStep !== 3) {advanceProfessionalStep();return;}
 
+    submitting.current = true;
     setError(null);
     setFieldErrors({});
     setLoading(true);
@@ -421,7 +453,13 @@ export default function RegisterPage() {
           );
         }
 
+        if (professionalPasswordErrors(techPassword, techConfirm).confirmPassword) {
+          const errors = professionalPasswordErrors(techPassword, techConfirm);
+          setFieldErrors(errors);goProfessionalStep(3);throw new Error(errors.confirmPassword);
+        }
+
         if (!selectedSkills.length) {
+          setFieldErrors({skills:'Select at least one professional skill.'});goProfessionalStep(2);
           setError('Select at least one professional skill.');
           throw new Error(
             'Select at least one professional skill.'
@@ -429,6 +467,7 @@ export default function RegisterPage() {
         }
 
         if (!selectedTechCities.length) {
+          setFieldErrors({serviceCities:'Select at least one service city.'});goProfessionalStep(2);
           setError('Select at least one service city.');
           throw new Error(
             'Select at least one service city.'
@@ -479,7 +518,13 @@ export default function RegisterPage() {
         );
       }
 
+      if (professionalPasswordErrors(supplierPassword, supplierConfirm).confirmPassword) {
+        const errors = professionalPasswordErrors(supplierPassword, supplierConfirm);
+        setFieldErrors(errors);goProfessionalStep(3);throw new Error(errors.confirmPassword);
+      }
+
       if (!supplierBusinessName.trim()) {
+        goProfessionalStep(2);
         setFieldErrors({
           businessName: 'Enter your business name.',
         });
@@ -524,11 +569,15 @@ export default function RegisterPage() {
             : 'Could not create your account. Please try again.';
 
       setError(message);
+      if (role !== 'customer' && err instanceof ApiError && err.status === 409) {
+        goProfessionalStep(1);
+      }
 
       if (!(err instanceof Error && err.message === message)) {
         toast.error(message);
       }
     } finally {
+      submitting.current = false;
       setLoading(false);
     }
   };
@@ -540,7 +589,7 @@ export default function RegisterPage() {
         : [...current, skill]
     );
 
-    setError(null);
+    clearValidation('skills');
   };
 
   const toggleServiceCity = (city: string) => {
@@ -550,7 +599,7 @@ export default function RegisterPage() {
         : [...current, city]
     );
 
-    setError(null);
+    clearValidation('serviceCities');
   };
 
   const roleContent = {
@@ -594,7 +643,7 @@ export default function RegisterPage() {
       <div className="mx-auto min-h-screen max-w-[1440px] px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
         <div className="grid min-h-[calc(100vh-2rem)] overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_24px_80px_rgba(15,23,42,0.10)] lg:grid-cols-[0.9fr_1.1fr]">
           {/* BRAND / BENEFITS */}
-          <section className="relative overflow-hidden bg-[#071A16] px-5 py-7 text-white sm:px-8 sm:py-9 lg:px-10 lg:py-12">
+          <section className={`relative overflow-hidden bg-[#071A16] px-5 text-white sm:px-8 lg:px-10 lg:py-12 ${role === 'customer' ? 'py-7 sm:py-9' : 'py-4 sm:py-5'}`}>
             <div
               className="absolute -right-28 -top-28 h-80 w-80 rounded-full bg-emerald-400/10 blur-3xl"
               aria-hidden="true"
@@ -617,7 +666,7 @@ export default function RegisterPage() {
                 AuroTap
               </Link>
 
-              <div className="mt-10 max-w-xl sm:mt-16">
+              <div className={`max-w-xl ${role === 'customer' ? 'mt-10 sm:mt-16' : 'hidden lg:block lg:mt-16'}`}>
                 <p className="text-xs font-black uppercase tracking-[0.18em] text-emerald-300">
                   {roleContent.eyebrow}
                 </p>
@@ -631,7 +680,7 @@ export default function RegisterPage() {
                 </p>
               </div>
 
-              <div className="mt-8 grid gap-3">
+              <div className={`mt-8 gap-3 ${role === 'customer' ? 'grid' : 'hidden lg:grid'}`}>
                 {roleContent.benefits.map((benefit) => (
                   <div
                     key={benefit}
@@ -689,8 +738,8 @@ export default function RegisterPage() {
 
               {/* ROLE SELECTOR */}
               <div
-                className="mt-7 grid grid-cols-3 gap-2 sm:gap-3"
-                role="tablist"
+                className="mt-5 grid grid-cols-3 gap-2 sm:gap-3"
+                role="group"
                 aria-label="Choose account type"
               >
                 <RoleButton
@@ -719,9 +768,24 @@ export default function RegisterPage() {
               </div>
 
               {role === 'customer' && <GoogleAuthButton returnTo={referralDestination??bookingDestination} disabled={loading}/>}
+              {role !== 'customer' && (
+                <section className="mt-5" aria-label="Registration progress">
+                  <p className="text-xs font-semibold text-emerald-700">Step {professionalStep} of 3</p>
+                  <ol className="mt-2 grid grid-cols-3 gap-2 text-xs">
+                    {['Contact', role === 'technician' ? 'Skills & cities' : 'Business', 'Security'].map((label, i) => (
+                      <li key={label} aria-current={professionalStep === i + 1 ? 'step' : undefined} className="min-w-0">
+                        <span className={`block h-1 rounded-full ${professionalStep >= i + 1 ? 'bg-emerald-600' : 'bg-slate-200'}`}/>
+                        <span className={`mt-1.5 block ${professionalStep === i + 1 ? 'font-bold text-slate-900' : 'text-slate-500'}`}>{label}</span>
+                      </li>
+                    ))}
+                  </ol>
+                  <h3 ref={stepHeading} tabIndex={-1} className="mt-4 text-lg font-bold text-slate-900 outline-none">{professionalStep === 1 ? 'Contact details' : professionalStep === 2 ? (role === 'technician' ? 'Where and how you work' : 'Business details') : 'Secure your account'}</h3>
+                  <p className="mt-1 text-sm text-slate-600">{professionalStep === 1 ? 'Tell us how to reach you.' : professionalStep === 2 ? 'Choose your work preferences. You can manage them after registration.' : 'Review your details, create a password and accept the terms.'}</p>
+                </section>
+              )}
               <form
                 onSubmit={onSubmit}
-                className="mt-7 space-y-5"
+                className="mt-4 space-y-4"
                 noValidate
               >
                 {role === 'customer' && (
@@ -835,7 +899,7 @@ export default function RegisterPage() {
                   </>
                 )}
 
-                {role === 'technician' && (
+                {role === 'technician' && professionalStep === 1 && (
                   <>
                     <Field
                       label="Full name"
@@ -909,12 +973,17 @@ export default function RegisterPage() {
                       />
                     </Field>
 
+                  </>
+                )}
+
+                {role === 'technician' && professionalStep === 2 && (
+                  <>
                     <div>
                       <SectionLabel>
                         Professional skills
                       </SectionLabel>
 
-                      <div className="mt-3 flex flex-wrap gap-2">
+                      <div className="mt-3 grid grid-cols-2 gap-2">
                         {SKILLS.map((skill) => {
                           const active =
                             selectedSkills.includes(skill);
@@ -926,7 +995,7 @@ export default function RegisterPage() {
                               onClick={() => toggleSkill(skill)}
                               aria-pressed={active}
                               className={[
-                                'rounded-full border px-3.5 py-2 text-sm font-bold transition',
+                                'min-h-12 rounded-xl border px-3 py-2 text-sm font-semibold transition',
                                 active
                                   ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
                                   : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:bg-emerald-50/50',
@@ -940,105 +1009,24 @@ export default function RegisterPage() {
                       </div>
                     </div>
 
+                    {fieldErrors.skills && <p role="alert" className="text-sm text-rose-700">{fieldErrors.skills}</p>}
                     <div>
-                      <SectionLabel>
-                        Service cities
-                      </SectionLabel>
-
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {SERVICE_CITIES.map((city) => {
-                          const active =
-                            selectedTechCities.includes(city);
-
-                          return (
-                            <button
-                              key={city}
-                              type="button"
-                              onClick={() =>
-                                toggleServiceCity(city)
-                              }
-                              aria-pressed={active}
-                              className={[
-                                'rounded-full border px-3.5 py-2 text-sm font-bold transition',
-                                active
-                                  ? 'border-cyan-500 bg-cyan-50 text-cyan-700'
-                                  : 'border-slate-200 bg-white text-slate-600 hover:border-cyan-300 hover:bg-cyan-50/50',
-                              ].join(' ')}
-                            >
-                              {active ? '✓ ' : ''}
-                              {city}
-                            </button>
-                          );
-                        })}
+                      <SectionLabel>Service cities</SectionLabel>
+                      <p className="mt-1 text-xs text-slate-500">Add the cities where you can accept jobs. {selectedTechCities.length} selected.</p>
+                      <select aria-label="Add service city" value="" onChange={event => {if(event.target.value) toggleServiceCity(event.target.value);}} className={inputClass(Boolean(fieldErrors.serviceCities))}>
+                        <option value="">Add a service city</option>
+                        {SERVICE_CITIES.filter(city => !selectedTechCities.includes(city)).map(city => <option key={city} value={city}>{city}</option>)}
+                      </select>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {selectedTechCities.map(city => <button type="button" key={city} onClick={() => toggleServiceCity(city)} aria-label={`Remove ${city}`} className="min-h-11 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-sm font-medium text-emerald-800">{city} ×</button>)}
                       </div>
+                      {fieldErrors.serviceCities && <p role="alert" className="mt-2 text-sm text-rose-700">{fieldErrors.serviceCities}</p>}
                     </div>
-
-                    <PasswordField
-                      label="Password"
-                      value={techPassword}
-                      onChange={(value) => {
-                        setTechPassword(value);
-                        clearValidation('password');
-                      }}
-                      show={showPassword}
-                      onToggle={() =>
-                        setShowPassword((current) => !current)
-                      }
-                      error={fieldErrors.password}
-                    />
-
-                    <PasswordField
-                      label="Confirm password"
-                      value={techConfirm}
-                      onChange={(value) => {
-                        setTechConfirm(value);
-                        clearValidation('confirmPassword');
-                      }}
-                      show={showConfirmPassword}
-                      onToggle={() =>
-                        setShowConfirmPassword(
-                          (current) => !current
-                        )
-                      }
-                      error={fieldErrors.confirmPassword}
-                    />
-
-                    <TermsCheckbox
-                      checked={techTerms}
-                      onChange={setTechTerms}
-                      error={fieldErrors.terms}
-                    />
-
-                    <InfoBox>
-                      Professional verification may be required
-                      before you can accept service jobs.
-                    </InfoBox>
                   </>
                 )}
 
-                {role === 'supplier' && (
+                {role === 'supplier' && professionalStep === 1 && (
                   <>
-                    <Field
-                      label="Business name"
-                      required
-                      error={fieldErrors.businessName}
-                    >
-                      <input
-                        value={supplierBusinessName}
-                        onChange={(event) => {
-                          setSupplierBusinessName(
-                            event.target.value
-                          );
-                          clearValidation('businessName');
-                        }}
-                        className={inputClass(
-                          Boolean(fieldErrors.businessName)
-                        )}
-                        placeholder="Your water business name"
-                        autoCapitalize="words"
-                      />
-                    </Field>
-
                     <Field
                       label="Owner / contact person"
                       required
@@ -1110,6 +1098,32 @@ export default function RegisterPage() {
                       />
                     </Field>
 
+                  </>
+                )}
+
+                {role === 'supplier' && professionalStep === 2 && (
+                  <>
+                    <Field
+                      label="Business name"
+                      required
+                      error={fieldErrors.businessName}
+                    >
+                      <input
+                        value={supplierBusinessName}
+                        onChange={(event) => {
+                          setSupplierBusinessName(
+                            event.target.value
+                          );
+                          clearValidation('businessName');
+                        }}
+                        className={inputClass(
+                          Boolean(fieldErrors.businessName)
+                        )}
+                        placeholder="Your water business name"
+                        autoCapitalize="words"
+                      />
+                    </Field>
+
                     <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                       <div className="text-xs font-black uppercase tracking-wide text-slate-500">
                         AuroTap supplier ID
@@ -1163,6 +1177,64 @@ export default function RegisterPage() {
                       </select>
                     </Field>
 
+                  </>
+                )}
+
+                {role !== 'customer' && professionalStep === 3 && !loading && (
+                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
+                      <div className="flex items-center justify-between gap-2"><p className="font-semibold text-slate-800">Your details</p><button type="button" className="min-h-11 text-sm font-semibold text-emerald-700" onClick={() => goProfessionalStep(1)}>Edit contact</button></div>
+                      <p className="break-words text-slate-700">{role === 'technician' ? techFullName : supplierOwnerName} · {role === 'technician' ? techCity : supplierCity}</p>
+                      <p className="break-all text-xs text-slate-500">{role === 'technician' ? techEmail : supplierEmail}</p>
+                      <div className="mt-2 flex items-center justify-between gap-2"><p className="text-xs text-slate-600">{role === 'technician' ? `${selectedSkills.length} skills · ${selectedTechCities.length} cities` : `${supplierBusinessName} · ${supplierFleetType}`}</p><button type="button" className="min-h-11 shrink-0 text-sm font-semibold text-emerald-700" onClick={() => goProfessionalStep(2)}>Edit details</button></div>
+                    </div>
+                )}
+                {role === 'technician' && professionalStep === 3 && (
+                  <>
+                    <PasswordField
+                      label="Password"
+                      value={techPassword}
+                      onChange={(value) => {
+                        setTechPassword(value);
+                        clearValidation('password');
+                      }}
+                      show={showPassword}
+                      onToggle={() =>
+                        setShowPassword((current) => !current)
+                      }
+                      error={fieldErrors.password}
+                    />
+
+                    <PasswordField
+                      label="Confirm password"
+                      value={techConfirm}
+                      onChange={(value) => {
+                        setTechConfirm(value);
+                        clearValidation('confirmPassword');
+                      }}
+                      show={showConfirmPassword}
+                      onToggle={() =>
+                        setShowConfirmPassword(
+                          (current) => !current
+                        )
+                      }
+                      error={fieldErrors.confirmPassword}
+                    />
+
+                    <TermsCheckbox
+                      checked={techTerms}
+                      onChange={setTechTerms}
+                      error={fieldErrors.terms}
+                    />
+
+                    <InfoBox>
+                      Professional verification may be required
+                      before you can accept service jobs.
+                    </InfoBox>
+                  </>
+                )}
+
+                {role === 'supplier' && professionalStep === 3 && (
+                  <>
                     <PasswordField
                       label="Password"
                       value={supplierPassword}
@@ -1231,12 +1303,14 @@ export default function RegisterPage() {
                   </div>
                 ) : null}
 
+                <div className={role !== 'customer' && professionalStep > 1 ? 'grid grid-cols-[auto_1fr] gap-3' : 'grid'}>
+                {role !== 'customer' && professionalStep > 1 && <button type="button" disabled={loading} onClick={() => {setError(null);setFieldErrors({});goProfessionalStep(professionalStep === 3 ? 2 : 1);}} className="min-h-12 rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-700 disabled:opacity-50">Back</button>}
                 <button
                   type="submit"
                   disabled={loading}
                   className="flex min-h-14 w-full items-center justify-center rounded-2xl bg-[#0D9B6C] px-5 text-base font-black text-white shadow-[0_12px_30px_rgba(13,155,108,0.22)] transition hover:bg-[#087B56] focus:outline-none focus:ring-4 focus:ring-emerald-100 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {loading ? (
+                  {role !== 'customer' && professionalStep < 3 ? 'Continue' : loading ? (
                     <>
                       <span
                         className="mr-3 h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white"
@@ -1255,8 +1329,7 @@ export default function RegisterPage() {
                     </>
                   )}
                 </button>
-
-
+                </div>
 
                 <div className="flex flex-col gap-3 border-t border-slate-100 pt-5 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
                   <p className="text-sm text-slate-500">
@@ -1304,11 +1377,10 @@ function RoleButton({
   return (
     <button
       type="button"
-      role="tab"
-      aria-selected={active}
+      aria-pressed={active}
       onClick={onClick}
       className={[
-        'min-h-[104px] rounded-2xl border p-3 text-left transition sm:p-4',
+        'min-h-[76px] rounded-xl border p-2.5 text-left transition sm:p-3',
         active
           ? 'border-emerald-500 bg-emerald-50 shadow-sm'
           : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50',
@@ -1329,7 +1401,7 @@ function RoleButton({
         ) : null}
       </div>
 
-      <div className="mt-3 text-xs font-black text-slate-900 sm:text-sm">
+      <div className="mt-1.5 text-xs font-bold text-slate-900 sm:text-sm">
         {title}
       </div>
 
