@@ -50,3 +50,18 @@ test('responsive hero keeps two readable cards in narrow and split desktop layou
  assert.match(root,/pl-\[env\(safe-area-inset-left\)\]/);assert.match(root,/pr-\[env\(safe-area-inset-right\)\]/);
  assert.match(root,/flex min-w-0 min-h-16/);
 });
+
+test('card art reserves text space without extra height; narrow sizes use a shared CSS variable',()=>{
+ assert.match(home,/\.aw-price-card\.has-art \.aw-price-value\{padding-inline-end:calc\(var\(--aw-art-size\) \+ 4px\)/);
+ assert.match(home,/width:var\(--aw-art-size\);height:var\(--aw-art-size\)/);
+ assert.match(home,/\(max-width:359px\)\{\.aw-price-card\{--aw-art-size:30px/);
+});
+test('empty directory is honest and founding registration refreshes authoritative counts without incrementing duplicates',()=>{
+ assert.match(home,/directoryState === 'ready' && LIVE_CITIES.length === 0/);
+ assert.match(home,/No active cities are currently listed/);
+ assert.match(home,/setFoundingRefresh\(version => version \+ 1\)/);
+ assert.match(home,/foundingRefresh === 0 \? 1200 : 0/);
+ assert.match(home,/\}, \[foundingRefresh\]\)/);
+ assert.match(home,/Number.isSafeInteger\(json.data\?\.count\)/);
+ assert.doesNotMatch(home,/setFounding\(p => \(\{ count: \(p\?\.count/);
+});

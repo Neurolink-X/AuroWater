@@ -220,6 +220,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
   const LIVE_CITY_NAMES = LIVE_CITIES.map(city => city.name).join(', ') || 'supported areas';
   const PIN_CITY_NAMES = PILOT_CITIES.map(city => city.name).join(', ');
   let coverageMessage = `Active cities: ${LIVE_CITY_NAMES}. Check your exact PIN and service before placing an order.`;
+  if (directoryState === 'ready' && LIVE_CITIES.length === 0) coverageMessage = 'No active cities are currently listed. Check your address or request coverage.';
   if (directoryState === 'loading') coverageMessage = 'Checking current city coverage…';
   if (directoryState === 'error') coverageMessage = 'City coverage is temporarily unavailable. Check your exact address during booking.';
 
@@ -281,6 +282,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
     return service;
   }), [pricingReady, currentNormal, currentChilled, currentPlumbing, currentTank]);
   const [founding, setFounding] = useState<{ count: number } | null>(null);
+  const [foundingRefresh, setFoundingRefresh] = useState(0);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [msg, setMsg] = useState<string | null>(null);
@@ -318,12 +320,12 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
       try {
         const res = await fetch('/api/founding-members', { cache: 'no-store', signal:controller.signal });
         const json = (await res.json()) as { success: boolean; data: { count: number } };
-        if (!off && json?.success) setFounding(current => current ?? json.data);
+        if (!off && res.ok && json?.success && Number.isSafeInteger(json.data?.count) && json.data.count >= 0) setFounding(json.data);
       } catch { /* noncritical section */ }
     };
-    const timer = window.setTimeout(() => void load(), 1200);
+    const timer = window.setTimeout(() => void load(), foundingRefresh === 0 ? 1200 : 0);
     return () => { off = true; window.clearTimeout(timer); controller.abort(); };
-  }, []);
+  }, [foundingRefresh]);
 
   const claimed = Math.min(founding?.count ?? 0, 100);
   const left = useMemo(() => [...TRUST_REVIEWS, ...TRUST_REVIEWS], []);
@@ -331,6 +333,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (busy) return;
     setMsg(null);
     if (!name.trim() || !phone.trim()) { setMsg('Please enter your name and phone.'); return; }
     setBusy(true);
@@ -338,7 +341,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
       const res = await fetch('/api/founding-members', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.trim(), phone: phone.trim() }) });
       const json = (await res.json()) as { success: boolean; error?: string; message?: string };
       if (!res.ok || !json?.success) setMsg(json?.error ?? 'Could not save. Please try again.');
-      else { setMsg(json?.message ?? "Welcome! 🎉 We'll confirm your spot by WhatsApp."); setName(''); setPhone(''); setFounding(p => ({ count: (p?.count ?? 0) + 1 })); }
+      else { setMsg(json?.message ?? "Welcome! 🎉 We'll confirm your spot by WhatsApp."); setName(''); setPhone(''); setFoundingRefresh(version => version + 1); }
     } catch { setMsg('Network error. Please try again.'); }
     finally { setBusy(false); }
   };
@@ -364,14 +367,14 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         .aw-hero-actions{min-width:0}
         .aw-hero-actions>a{min-width:0;max-width:100%;min-height:48px;flex-wrap:wrap;justify-content:center}
         .aw-price-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-        .aw-price-card{overflow:hidden;min-width:0}
+        .aw-price-card{overflow:hidden;min-width:0;--aw-art-size:40px}
+        @media (min-width:320px){.aw-price-card.has-art .aw-price-value{padding-inline-end:calc(var(--aw-art-size) + 4px);max-width:100%}}
         .aw-price-card .aw-price-value{overflow-wrap:anywhere;white-space:normal}
         .aw-price-card .aw-price-label{overflow-wrap:break-word}
         @media (min-width:768px) and (max-width:1023px){.aw-price-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
         @media (min-width:1024px){.aw-hero-bg .hero-h{font-size:clamp(2.1rem,4vw,4.4rem)}.aw-hero-bg .hero-hi{font-size:clamp(1.8rem,3.4vw,3.4rem)}}
         @media (max-width:359px){
           .aw-hero-bg .aw-hero-actions>a{padding-inline:1rem}
-          .aw-hero-bg .hero-price-line{white-space:normal}
           .aw-price-card{padding-inline:.75rem}
           .aw-price-card .aw-price-art-slot{right:-.125rem;top:-.125rem}
           .aw-home #services .aw-glass{padding:1.25rem}
@@ -382,10 +385,10 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         .hero-hi{font-family:'Noto Sans Devanagari',system-ui,sans-serif;font-weight:700;font-size:clamp(1.8rem,5vw,3.4rem);line-height:1.35;color:#fff}
         .hero-acc{color:#94E8FF}
         .aw-hero-copy h1{text-shadow:0 2px 7px rgba(0,22,63,.34)}
-        .aw-price-art{display:block;width:40px;height:40px;pointer-events:none;background-image:url('/images/price-card-products-v1.webp');background-size:400% 100%;background-repeat:no-repeat;border-radius:7px;mask-image:radial-gradient(ellipse 73% 74% at center,#000 57%,transparent 100%);transition:transform .18s ease-out}
+        .aw-price-art{display:block;width:var(--aw-art-size);height:var(--aw-art-size);pointer-events:none;background-image:url('/images/price-card-products-v1.webp');background-size:400% 100%;background-repeat:no-repeat;border-radius:7px;mask-image:radial-gradient(ellipse 73% 74% at center,#000 57%,transparent 100%);transition:transform .18s ease-out}
         @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.aw-price-card:hover .aw-price-art{transform:translateY(-2px)}}
-        @media (min-width:1024px) and (max-width:1279px){.aw-price-art{width:26px;height:26px}}
-        @media (max-width:359px){.aw-price-art{width:30px;height:30px}}
+        @media (min-width:1024px) and (max-width:1279px){.aw-price-card{--aw-art-size:26px}}
+        @media (max-width:359px){.aw-price-card{--aw-art-size:30px}}
         @media (prefers-reduced-motion:reduce){.aw-price-art{transition:none}}
         .hero-sub{font-size:clamp(.95rem,1.8vw,1.15rem);line-height:1.65;color:#FFFFFF;max-width:34rem;text-shadow:0 1px 4px rgba(0,22,63,.28)}
         .hero-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:5px 14px;border-radius:99px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.32);font-size:11px;font-weight:700;color:#FFFFFF;margin-bottom:18px}
@@ -497,7 +500,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                       [`${MAX_LOCK}mo`, 'Price lock on plans'],
                       [displayPrice(currentTank), 'Tank cleaning from'],
                     ].map(([v, l], index) => (
-                      <div key={l} className="aw-price-card min-w-0 rounded-xl border border-white/25 bg-white/[0.12] px-4 py-3">
+                      <div key={l} className={`aw-price-card min-w-0 rounded-xl border border-white/25 bg-white/[0.12] px-4 py-3 ${(pricingReady || index === 2) && v.length <= 5 ? 'has-art' : ''}`}>
                         <div className={`flex min-h-7 items-center whitespace-nowrap font-black text-white ${!pricingReady && l !== 'Price lock on plans' ? 'text-sm' : 'text-xl'} relative`}><span className="aw-price-value relative z-10 min-w-0">{v}</span>{(pricingReady || index === 2) && v.length <= 5 && <span className="aw-price-art-slot pointer-events-none absolute -right-1 -top-2 hidden min-[320px]:block"><PriceCardArt index={index}/></span>}</div>
                         <div className="aw-price-label mt-1 text-xs text-blue-50">{l}</div>
                       </div>
