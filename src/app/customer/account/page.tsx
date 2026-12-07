@@ -22,7 +22,7 @@ type Profile = {
   created_at: string | null; settings?: Settings | null;
 };
 type Stats = {
-  total_orders?: number; total_spent?: number; cans_ordered?: number;
+  total_orders?: number; active_orders?: number; total_spent?: number; cans_ordered?: number;
   member_since?: string | null; avg_rating?: number | null; total_reviews?: number;
 };
 type Envelope<T> = { success?: boolean; data?: T; error?: string };
@@ -537,10 +537,25 @@ function CustomerAccountContent({ auth }: { auth: ReturnType<typeof useAuth> }) 
               </div>
             </div>
             <div className="mt-5 grid grid-cols-2 gap-2.5 sm:flex">
-              <button type="button" onClick={focusForm} className={`min-h-11 rounded-xl bg-white px-5 text-sm font-black text-[#0b2a4a] ${focusRing}`}>{t('editProfile')}</button>
-              <Link href="/customer/history" className={`inline-flex min-h-11 items-center justify-center rounded-xl border border-white/30 px-5 text-sm font-bold ${focusRing}`}>{t('myOrders')}</Link>
+              <Link href="/customer/history" className={`inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-5 text-sm font-black text-[#0b2a4a] ${focusRing}`}>{t('myOrders')}</Link>
+              <button type="button" onClick={focusForm} className={`min-h-11 rounded-xl border border-white/30 px-5 text-sm font-bold ${focusRing}`}>{t('editProfile')}</button>
             </div>
           </header>
+
+          {/* The existing stats request already supplies active_orders. No extra polling or order-list fetch. */}
+          <Link href="/customer/history?filter=active" className={`mt-4 flex min-h-14 items-center gap-3 rounded-2xl border border-sky-200 bg-white p-4 text-slate-900 shadow-sm hover:bg-sky-50 ${focusRing}`}>
+            <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-sky-100 text-xl">🚚</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-black">{lang === 'hi' ? 'ऑर्डर ट्रैक करें' : 'Track orders'}</span>
+              <span className="block text-xs text-slate-600">{lang === 'hi' ? 'अपने चालू ऑर्डर देखें' : 'View your active orders'}</span>
+            </span>
+            {!loading && !partial && !error && typeof stats?.active_orders === 'number' && stats.active_orders > 0 && <span className="shrink-0 rounded-full bg-sky-100 px-2.5 py-1 text-xs font-bold text-sky-800">{stats.active_orders} {lang === 'hi' ? 'चालू' : 'active'}</span>}
+            <span aria-hidden="true" className="text-lg text-sky-700">›</span>
+          </Link>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <Card><Row href="/customer/addresses" icon="📍" title={t('addresses')} /></Card>
+            <Card><Row href="/customer/support" icon="🎧" title={t('getSupport')} /></Card>
+          </div>
 
           {error && (
             <div className="mt-5 rounded-2xl border border-rose-200 bg-rose-50 p-4" role="alert">
@@ -653,10 +668,8 @@ function CustomerAccountContent({ auth }: { auth: ReturnType<typeof useAuth> }) 
                 <Heading title={t('shortcuts')} />
                 <Card>
                   <Row href="/customer/subscriptions" icon="🔄" title={t('subscriptions')} hint={t('subscriptionsHint')} />
-                  <Row href="/customer/loyalty" icon="⭐" title="Subscription rewards" hint="Points, streaks and available offers" />
-                  <Row href="/customer/history" icon="📋" title={t('history')} />
-                  <Row href="/customer/addresses" icon="📍" title={t('addresses')} />
                   <Row href="/customer/home" icon="📊" title={t('dashboard')} />
+                  <Row href="/customer/loyalty" icon="⭐" title="Subscription rewards" hint="Points, streaks and available offers" />
                   <Row href="/customer/referrals" icon="🎁" title={lang === 'hi' ? 'दोस्तों को आमंत्रित करें' : 'Invite friends & rewards'} />
                 </Card>
               </section>
@@ -664,10 +677,9 @@ function CustomerAccountContent({ auth }: { auth: ReturnType<typeof useAuth> }) 
               <section aria-label={t('support')}>
                 <Heading title={t('support')} />
                 <Card>
-                  <Row href="/customer/support" icon="🎧" title={t('getSupport')} />
-                  <Row href="/customer/account-recovery" icon="🔐" title="Confirm recovered account access" hint="Review and confirm a verified account recovery case" />
                   <Row external href={wa('Hi AuroTap! I need help with my account.')} icon="💬" title={t('whatsapp')} />
                   <Row external href={`tel:${PHONE}`} icon="📞" title={t('call')} hint={PHONE} />
+                  <Row href="/customer/account-recovery" icon="🔐" title="Confirm recovered account access" hint="Review and confirm a verified account recovery case" />
                   <Row href="/terms" icon="📄" title={t('terms')} />
                   <Row external href={wa('Hi AuroTap, I would like to request deletion of my account and data.')} icon="🗑️" title={t('deleteAcc')} />
                 </Card>

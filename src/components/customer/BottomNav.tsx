@@ -34,7 +34,7 @@ function QuickNavLabel({ label }: { label: string }) {
  * Public desktop keeps its full header; private desktop keeps its existing floating bar.
  * Booking has its own controls; role dashboards never mount the public bar.
  */
-export default function BottomNav({ activeOrderId, publicMode = false }: { activeOrderId?: string | null; publicMode?: boolean } = {}) {
+export default function BottomNav({ activeOrderId, publicMode = false, ordersListMode = false }: { activeOrderId?: string | null; publicMode?: boolean; ordersListMode?: boolean } = {}) {
   const pathname = usePathname() ?? '';
   const router = useRouter();
   const [pending, setPending] = useState<{ key: NavKey; origin: string } | null>(null);
@@ -50,7 +50,7 @@ export default function BottomNav({ activeOrderId, publicMode = false }: { activ
     resetTimer.current = setTimeout(() => setPending(null), 8000);
   };
   // Restore the direct tracking shortcut for a known active order, keeping the shared five-tab layout.
-  const trackingHref = !publicMode && activeOrderId ? `/customer/track/${encodeURIComponent(activeOrderId)}` : null;
+  const trackingHref = !publicMode && !ordersListMode && activeOrderId ? `/customer/track/${encodeURIComponent(activeOrderId)}` : null;
   const ordersActive = pathname.startsWith('/customer/track/') || pathname === '/customer/history';
   const items = [
     {key:'home' as const,href:'/',label:'Home',Icon:Home,active:pathname==='/'},

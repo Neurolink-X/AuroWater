@@ -27,7 +27,7 @@ test('public mobile navigation respects existing protected routes and does not d
  assert.match(nav,/md:hidden/);
  assert.match(nav,/href:'\/',label:'Home'/);
  assert.match(nav,/href:trackingHref \?\? '\/customer\/history',label:trackingHref \? 'Track' : 'Orders'/);
- assert.match(nav,/!publicMode && activeOrderId/);
+ assert.match(nav,/!publicMode && !ordersListMode && activeOrderId/);
  assert.match(nav,/encodeURIComponent\(activeOrderId\)/);
  assert.match(account,/<BottomNav \/>/);assert.doesNotMatch(account,/<nav aria-label="Account"/);
  assert.match(account,/Row href="\/customer\/home"/);

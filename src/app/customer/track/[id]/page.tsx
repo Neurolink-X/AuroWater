@@ -18,7 +18,7 @@ import { safeGet } from '@/lib/storage';
 
 /* ───────────── Edit these if your routes differ ───────────── */
 const ROUTES = {
-  home: '/customer/home',
+  home: '/',
   book: '/book',
   orders: '/customer/history',
 } as const;
@@ -469,7 +469,7 @@ export default function TrackOrderPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#f6f9fb] text-slate-900">
+      <main aria-busy="true" className="min-h-screen bg-[#f6f9fb] text-slate-900">
         <div className="mx-auto max-w-4xl px-4 pb-28 pt-5 sm:px-6 sm:pt-8">
           <div className="mb-5 flex items-center justify-between gap-3">
             <div className="h-10 w-24 animate-pulse rounded-full bg-slate-200" />
