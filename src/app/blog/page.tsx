@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { allPublishedGuides } from '@/lib/blog/managed-posts';
 import { publishedNews } from '@/lib/blog/reviewed-news';
-import { WEEKLY_NEWS_CATEGORY, WEEKLY_UPDATE_LABEL, weeklyUpdateTitle, weeklyUpdateHeadlines } from '@/lib/blog/weekly-news';
+import { WEEKLY_NEWS_CATEGORY, WEEKLY_UPDATE_LABEL, weeklyUpdateTitle, weeklyUpdateStories } from '@/lib/blog/weekly-news';
 
 export const revalidate = 3600;
 export const metadata: Metadata = {
@@ -38,7 +38,7 @@ export default async function BlogIndex() {
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       <section id="guides" aria-labelledby="guides-title" className="scroll-mt-24">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-          <div><p className="text-xs font-bold uppercase tracking-widest text-teal-700">Practical advice</p><h2 id="guides-title" className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Home water &amp; service guides</h2></div>
+          <div><p className="text-xs font-bold uppercase tracking-widest text-teal-700">Everyday water care</p><h2 id="guides-title" className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">Water &amp; home care guides</h2></div>
           <p className="max-w-md text-sm leading-6 text-slate-600">Helpful checklists and tips for everyday water care.</p>
         </div>
         {featured && <article className="group overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:shadow-lg">
@@ -70,13 +70,23 @@ export default async function BlogIndex() {
         {updates.length > 0 && <>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Explore recent publisher headlines and original reports. Automated briefs are source-linked, not independently fact-checked.</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{updates.map(post => {
-            const headlines = weeklyUpdateHeadlines(post);
+            const stories = weeklyUpdateStories(post);
+            const [lead, ...more] = stories;
             return <article key={post.slug} className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md sm:p-5">
               <p className="text-xs font-semibold text-teal-700">Water insights · {date(post.publishAt)}</p>
-              <h3 className="mt-2 break-words text-lg font-bold leading-snug"><Link href={`/blog/${post.slug}`} className="hover:text-teal-700">{headlines[0] || weeklyUpdateTitle(post)}</Link></h3>
-              <p className="mt-2 flex-1 text-sm leading-6 text-slate-600">{headlines.length > 1 ? `Includes ${headlines.length - 1} more water-related ${headlines.length === 2 ? 'headline' : 'headlines'} with original publisher links.` : 'Explore the original publisher report and source details.'}</p>
+              <h3 className="mt-2 break-words text-lg font-bold leading-snug"><Link href={lead ? `/blog/${post.slug}#${lead.sectionId}` : `/blog/${post.slug}`} prefetch={false} className="hover:text-teal-700">{lead?.title || weeklyUpdateTitle(post)}</Link></h3>
+              {lead && (lead.publisher || lead.sourceDate) && <p className="mt-2 text-xs leading-5 text-slate-600">{[lead.publisher, lead.sourceDate && date(lead.sourceDate)].filter(Boolean).join(' · ')}</p>}
+              {more.length > 0 && <div className="mt-3 flex-1 border-t border-slate-200 pt-2">
+                <p className="text-xs font-semibold text-slate-600">Also in this edition</p>
+                <ul className="mt-1 divide-y divide-slate-100">{more.map(story => <li key={story.sectionId}>
+                  <Link href={`/blog/${post.slug}#${story.sectionId}`} prefetch={false} className="block min-h-11 py-2 text-sm font-semibold leading-5 text-slate-800 hover:text-teal-700 hover:underline">
+                    <span className="block break-words">{story.title}</span>
+                    {(story.publisher || story.sourceDate) && <span className="mt-1 block text-xs font-normal text-slate-600">{[story.publisher, story.sourceDate && date(story.sourceDate)].filter(Boolean).join(' · ')}</span>}
+                  </Link>
+                </li>)}</ul>
+              </div>}
               <p className="mt-3 text-xs text-slate-500">{readTime(post.sections)} min read</p>
-              <Link href={`/blog/${post.slug}`} className="mt-1 inline-flex min-h-11 items-center text-sm font-bold text-teal-700 hover:underline">Read update →</Link>
+              <Link href={`/blog/${post.slug}`} prefetch={false} className="mt-1 inline-flex min-h-11 items-center text-sm font-bold text-teal-700 hover:underline">Read full edition →</Link>
             </article>;
           })}</div>
         </>}
