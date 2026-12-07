@@ -10,9 +10,17 @@ import type { ProfileRow } from '@/lib/db/types';
 
 type Result={profile:ProfileRow;complete:boolean;suggestedName?:string;email?:string};
 async function call(body?:{full_name:string;phone:string;city:string;terms:boolean}):Promise<Result>{
-  const {data:{session}}=await createClient().auth.getSession();
+  const sb=createClient();
+  const {data:{session}}=await sb.auth.getSession();
   if (!session) throw new Error('Your sign-in has expired. Please sign in again.');
-  const res=await fetch('/api/auth/google-complete',{method:body?'POST':'GET',headers:{Authorization:'Bearer '+session.access_token,...(body?{'Content-Type':'application/json'}:{})},cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});
+  const request=(token:string)=>fetch('/api/auth/google-complete',{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})},cache:'no-store',...(body?{body:JSON.stringify(body)}:{})});
+  let res=await request(session.access_token);
+  // Retry only the read request after refreshing an expired token. Never replay writes.
+  if (!body && res.status===401) {
+    const refreshed=await sb.auth.refreshSession();
+    if (!refreshed.error && refreshed.data.session?.user.id===session.user.id) res=await request(refreshed.data.session.access_token);
+  }
+  if (res.status===401) throw new Error('Your sign-in has expired. Please sign in again.');
   const json=await res.json();
   if (!res.ok || !json.data?.profile) throw new Error(json.error || 'Unable to load your account. Please retry.');
   return json.data as Result;
@@ -34,7 +42,7 @@ export default function GoogleCompletePage(){
   const [busy,setBusy]=useState(true),[error,setError]=useState('');
   const pending=useRef(false);
   useEffect(()=>{let cancelled=false;clearSession();
-    void call().then(async result=>{if(cancelled)return;setProfile(result);if(result.complete){await finish(result.profile);return;}setName(result.suggestedName??result.profile.full_name??'');setPhone(result.profile.phone??'');setCity(result.profile.city??'');}).catch(e=>{if(!cancelled)setError(e instanceof Error?e.message:'Please retry.');}).finally(()=>{if(!cancelled)setBusy(false);});
+    void call().then(async result=>{if(cancelled)return;setProfile(result);if(result.complete){await finish(result.profile,true);return;}setName(result.suggestedName??result.profile.full_name??'');setPhone(result.profile.phone??'');setCity(result.profile.city??'');}).catch(e=>{if(!cancelled)setError(e instanceof Error?e.message:'Please retry.');}).finally(()=>{if(!cancelled)setBusy(false);});
     return()=>{cancelled=true;};
   },[]);
   async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();if(pending.current)return;pending.current=true;setBusy(true);setError('');
