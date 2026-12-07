@@ -143,6 +143,7 @@ const CROSS_ROLE_IMPACT = Object.freeze([
 export const EXPLICIT_RUNTIME_OWNERS = Object.freeze({
   'src/app/icons/launch-v1/[asset]/route.tsx': ['auth', 'booking'],
   'src/app/icons/launch-v2/[asset]/route.tsx': ['auth', 'booking'],
+  'src/app/icons/launch-v3/[asset]/route.tsx': ['auth', 'booking'],
   'src/app/layout.tsx': ['auth', 'booking'],
   'src/app/loading.tsx': ['auth', 'booking'],
   'src/app/manifest.ts': ['auth', 'booking'],
@@ -170,6 +171,7 @@ export const EXPLICIT_RUNTIME_OWNERS = Object.freeze({
   'src/components/layout/Footer.tsx': ['auth', 'booking'],
   'src/lib/pwa/install.ts': ['auth', 'booking'],
   'src/components/layout/RootChrome.tsx': ['auth', 'booking', 'admin', 'supplier', 'technician'],
+  'src/components/customer/BottomNav.tsx': ['auth', 'booking'],
   'src/components/ui/WhatsAppFAB.tsx': ['booking'],
   'src/components/operations/NearbyRoutePanel.tsx': ['dispatch', 'supplier', 'technician'],
   'src/components/private-files/DocumentUploader.tsx': ['auth', 'admin', 'technician'],

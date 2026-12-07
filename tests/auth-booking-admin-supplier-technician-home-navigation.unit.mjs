@@ -3,20 +3,27 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const home=readFileSync('src/app/(public)/HomeClient.tsx','utf8');
 const root=readFileSync('src/components/layout/RootChrome.tsx','utf8');
+const nav=readFileSync('src/components/customer/BottomNav.tsx','utf8');
+const account=readFileSync('src/app/customer/account/page.tsx','utf8');
 const wa=readFileSync('src/components/ui/WhatsAppFAB.tsx','utf8');
 test('public mobile navigation respects existing protected routes and does not duplicate booking or role navigation',()=>{
  assert.match(root,/if \(suppressChrome\)/);
+ assert.match(root,/<BottomNav publicMode \/>/);
  assert.match(root,/const showBottomNav = pathname === '\/' \|\| pathname === '\/services'/);
- for(const path of ['/','/services','/book','/customer/history','/customer/account'])assert.ok(root.includes("href:'"+path+"'"));
- assert.match(root,/prefetch=\{false\}/);
- assert.match(root,/useLinkStatus\(\)/);
- assert.match(root,/router\.prefetch\(href\)/);
- assert.match(root,/onTouchStart=\{\(\)=>warmPublicRoute\(href,pathname,href=>router\.prefetch\(href\)\)\}/);
- assert.ok(root.indexOf('function warmPublicRoute') < root.indexOf('export default function RootChrome'));
- assert.ok(root.includes("['/', '/services', '/book'].includes(href)"));
- assert.match(root,/30_000/);
+ for(const path of ['/','/services','/book','/customer/history','/customer/account'])assert.ok(nav.includes("href:'"+path+"'"));
+ assert.match(nav,/prefetch=\{false\}/);
+ assert.match(nav,/useLinkStatus\(\)/);
+ assert.match(nav,/router\.prefetch\(href\)/);
+ assert.match(nav,/onTouchStart=\{\(\)=>warmPublicRoute\(href,pathname,href=>router\.prefetch\(href\)\)\}/);
+ assert.ok(nav.indexOf('function warmPublicRoute') < nav.indexOf('export default function BottomNav'));
+ assert.ok(nav.includes("['/', '/services', '/book'].includes(href)"));
+ assert.match(nav,/30_000/);
  assert.ok(root.includes('env(safe-area-inset-bottom)'));
- assert.match(root,/md:hidden/);
+ assert.match(nav,/md:hidden/);
+ assert.match(nav,/href:'\/',label:'Home'/);
+ assert.match(nav,/href:'\/customer\/history',label:'Orders'/);
+ assert.match(account,/<BottomNav \/>/);assert.doesNotMatch(account,/<nav aria-label="Account"/);
+ assert.match(account,/Row href="\/customer\/home"/);
  assert.match(wa,/onPublicBottomNav \? 'bottom-\[calc\(5rem/);
 });
 test('price card art is decorative and uses verified dynamic prices with no animation runtime',()=>{
@@ -47,8 +54,8 @@ test('responsive hero keeps two readable cards in narrow and split desktop layou
  assert.match(home,/\.aw-hero-copy,\.aw-hero-visual\{min-width:0\}/);
  assert.match(home,/min-\[320px\]:block/);
  assert.match(home,/\(max-width:359px\)\{\.aw-hero-bg \.hero-price-line\{white-space:normal\}/);
- assert.match(root,/pl-\[env\(safe-area-inset-left\)\]/);assert.match(root,/pr-\[env\(safe-area-inset-right\)\]/);
- assert.match(root,/flex min-w-0 min-h-16/);
+ assert.match(nav,/pl-\[env\(safe-area-inset-left\)\]/);assert.match(nav,/pr-\[env\(safe-area-inset-right\)\]/);
+ assert.match(nav,/flex min-w-0 min-h-16/);
 });
 
 test('card art reserves text space without extra height; narrow sizes use a shared CSS variable',()=>{

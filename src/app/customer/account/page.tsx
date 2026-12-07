@@ -476,20 +476,11 @@ export default function CustomerAccountPage() {
 
   return (
     <>
-      {/* Top bar */}
-      <div className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
-        <nav aria-label="Account" className="mx-auto flex min-h-14 max-w-6xl items-center gap-1 px-3 sm:px-6">
-          <Link href="/customer/account" className="mr-auto text-base font-black tracking-tight text-slate-900">Auro<span className="text-sky-600">Tap</span></Link>
-          {([['/', 'home'], ['/customer/home', 'dashboard'], ['/customer/history', 'orders']] as const).map(([href, key]) => (
-            <Link key={href} href={href} className={`inline-flex min-h-10 items-center rounded-xl px-3 text-sm font-bold text-slate-600 hover:bg-slate-50 ${focusRing}`}>{t(key)}</Link>
-          ))}
-          <span aria-current="page" className="inline-flex min-h-10 items-center rounded-xl bg-sky-50 px-3 text-sm font-bold text-sky-800">{t('account')}</span>
-        </nav>
-        {!online && <p className="bg-amber-100 px-4 py-1.5 text-center text-xs font-bold text-amber-900" role="status">{t('offline')}</p>}
-      </div>
+      {/* The shared bottom bar handles navigation; retain the offline status. */}
+      {!online && <p className="sticky top-0 z-40 bg-amber-100 px-4 py-1.5 text-center text-xs font-bold text-amber-900" role="status">{t('offline')}</p>}
 
       <main className={`min-h-[100dvh] bg-gradient-to-b from-sky-50 to-white ${hasChanges ? 'pb-[calc(11rem+env(safe-area-inset-bottom))]' : 'pb-[calc(6rem+env(safe-area-inset-bottom))]'}`}>
-        <div className="mx-auto max-w-6xl px-3 pt-4 sm:px-6 sm:pt-6">
+        <div className="mx-auto max-w-6xl px-3 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 sm:pt-6">
           {/* Hero: identity first, one accent */}
           <header className="rounded-3xl bg-[#0b2a4a] p-5 text-white sm:p-7">
             <div className="flex flex-col gap-5 md:flex-row md:items-center">

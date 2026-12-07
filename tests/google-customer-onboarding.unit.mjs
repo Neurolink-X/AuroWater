@@ -6,6 +6,9 @@ const u={email:'person@example.com',email_confirmed_at:'2026-12-07',app_metadata
 const p={role:'customer',status:'active',email:u.email,full_name:'Test Person',phone:'9876543210',city:'Kanpur',is_active:true};
 test('safe booking and referral resume without cross-origin or admin redirects',()=>{
  for(const path of ['//evil.test','/\\evil.test','/admin/dashboard','https://evil.test','/auth/login','/customer/../admin'])assert.equal(googleReturnPath(path),'/');
+ for(const path of [null,'/','/customer/home','/customer/home?from=login','/customer/account','/customer/account/?complete=phone'])assert.equal(googleReturnPath(path),'/');
+ assert.equal(googleReturnPath('/customer/history'),'/customer/history');
+ assert.equal(googleReturnPath('/customer/track/order-id'),'/customer/track/order-id');
  assert.equal(googleReturnPath('/book#step-3'),'/book#step-3');
  assert.equal(googleReturnPath('/customer/referrals?code=ABC'),'/customer/referrals?code=ABC');
 });
