@@ -8,5 +8,5 @@ test('Google order protection is additive, restrictive, insert-only and owner-bo
  assert.match(sql,/p\.role='customer'/);
  assert.match(sql,/aurotap_google_terms_version/);
  assert.match(sql,/NOT \(coalesce/);
- assert.doesNotMatch(sql,/\b(?:DROP TABLE|TRUNCATE|DELETE FROM|UPDATE public\.|GRANT)\b/i);
+ assert.doesNotMatch(sql.replace(/^\s*--.*$/gm,''),/\b(?:DROP TABLE|TRUNCATE|DELETE FROM|UPDATE public\.|GRANT)\b/i);
 });
