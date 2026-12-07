@@ -142,6 +142,7 @@ const CROSS_ROLE_IMPACT = Object.freeze([
  */
 export const EXPLICIT_RUNTIME_OWNERS = Object.freeze({
   'src/app/icons/launch-v1/[asset]/route.tsx': ['auth', 'booking'],
+  'src/app/icons/launch-v2/[asset]/route.tsx': ['auth', 'booking'],
   'src/app/layout.tsx': ['auth', 'booking'],
   'src/app/loading.tsx': ['auth', 'booking'],
   'src/app/manifest.ts': ['auth', 'booking'],
@@ -153,6 +154,7 @@ export const EXPLICIT_RUNTIME_OWNERS = Object.freeze({
   'src/lib/routing/slot-safe-route.ts': ['dispatch', 'supplier', 'technician'],
   'src/components/observability/RuntimeErrorReporter.tsx': ['admin'],
   'src/app/(public)/HomeClient.tsx': ['booking', 'auth'],
+  'src/app/(public)/page.tsx': ['booking', 'auth'],
   'src/app/(public)/contact/ContactForm.tsx': ['admin', 'auth'],
   'src/app/account-help/page.tsx': ['auth', 'admin'],
   'src/app/(public)/service-areas/page.tsx': ['booking', 'admin'],
