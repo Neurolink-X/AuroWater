@@ -863,12 +863,12 @@ export default function Header() {
         aria-modal="true"
         aria-label="Menu"
         aria-hidden={!mobileOpen}
-        className={`fixed right-0 top-0 z-[70] flex h-[100dvh] w-[24rem] max-w-[96vw] flex-col border-l border-white/10 bg-[#0A1628] shadow-2xl shadow-black/60 transition-[transform,visibility] duration-300 ease-out sm:w-[26rem] lg:hidden ${
+        className={`fixed right-0 top-0 z-[70] flex h-[100dvh] w-[22rem] max-w-[92vw] flex-col border-l border-white/10 bg-[#0A1628] shadow-2xl shadow-black/60 transition-[transform,visibility] duration-300 ease-out sm:w-[24rem] lg:hidden ${
           mobileOpen ? 'visible translate-x-0' : 'invisible translate-x-full'
         }`}
       >
         {/* Drawer top bar */}
-        <div className="flex h-16 shrink-0 items-center justify-between border-b border-white/5 px-4">
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 px-3 sm:px-4">
           <span className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center overflow-visible">
               <Image src="/brand/aurotap-v5-mark.svg" alt="" width={32} height={32} className="h-full w-full object-contain" unoptimized />
@@ -879,7 +879,7 @@ export default function Header() {
             ref={drawerCloseRef}
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-lg text-neutral-400 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-lg text-neutral-400 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
             aria-label="Close menu"
           >
             ✕
@@ -887,21 +887,20 @@ export default function Header() {
         </div>
 
         {/* Scrollable content */}
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-3 py-3 sm:px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           {hydrated && isLoggedIn && user ? (
             <Link
               href={isCustomer ? "/customer/account" : dashboardHref}
               prefetch={false}
               onClick={() => setMobileOpen(false)}
-              className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3 transition-colors hover:border-cyan-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+              className="flex min-h-14 items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] p-2.5 transition-colors hover:border-cyan-500/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-cyan-500/20 text-base font-bold text-cyan-300">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cyan-500/20 text-base font-bold text-cyan-300">
                 {initial}
               </span>
               <span className="min-w-0 flex-1">
-                {displayName && <span className="block truncate text-sm font-semibold text-white" title={displayName}>{displayName}</span>}
+                {displayName && <span className="line-clamp-2 break-words text-sm font-semibold leading-snug text-white [overflow-wrap:anywhere]" title={displayName}>{displayName}</span>}
                 <span className={displayName ? 'block text-xs font-semibold text-cyan-200' : 'block text-sm font-semibold text-white'}>{isCustomer ? 'My account' : 'Dashboard'}</span>
-                {user.email && <span className="block truncate text-xs text-slate-300" title={user.email}>{user.email}</span>}
               </span>
               <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" />
             </Link>
@@ -910,10 +909,10 @@ export default function Header() {
           {activeOrder ? (
             <Link
               href={`/customer/track/${activeOrder.id}`}
-              className="flex items-center justify-between rounded-2xl border border-emerald-400/30 bg-emerald-400/10 px-4 py-3"
+              className="flex min-h-14 items-center justify-between gap-2 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-3 py-2.5"
             >
-              <span className="flex items-center gap-3">
-                <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
+              <span className="flex min-w-0 items-center gap-2.5">
+                <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70 motion-reduce:animate-none" />
                   <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
                 </span>
@@ -924,47 +923,15 @@ export default function Header() {
                   <span className="block text-xs text-emerald-200/70">Tap to track your order</span>
                 </span>
               </span>
-              <ArrowRight className="h-4 w-4 text-emerald-300" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-emerald-300" />
             </Link>
-          ) : null}
-
-          {hydrated && isLoggedIn && (
-            <section aria-label="Account shortcuts">
-              <div className="grid grid-cols-1 gap-2 min-[320px]:grid-cols-2">
-                {isCustomer && <Link href="/customer/history" prefetch={false} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center justify-center rounded-xl bg-cyan-300 px-2 text-center text-sm font-bold text-[#082B45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">My orders</Link>}
-                {isCustomer && <Link href="/customer/addresses" prefetch={false} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center justify-center rounded-xl border border-white/15 px-2 text-center text-sm font-semibold text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">Saved addresses</Link>}
-                <Link href={dashboardHref} prefetch={false} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center justify-center rounded-xl border border-white/15 px-2 text-center text-sm font-semibold text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">Dashboard</Link>
-                <Link href="/notifications" prefetch={false} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center justify-center rounded-xl border border-white/15 px-2 text-center text-sm font-semibold text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">Notifications</Link>
-              </div>
-            </section>
-          )}
-
-          {/* Install card */}
-          {install.visible ? (
-            <button
-              type="button"
-              onClick={() => void onInstallClick()}
-              className="flex w-full items-center gap-3 rounded-2xl border border-cyan-400/25 bg-gradient-to-br from-cyan-500/15 to-blue-600/10 p-3.5 text-left transition-colors hover:border-cyan-400/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
-            >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cyan-400/15 text-cyan-300">
-                <PhoneIcon />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-bold text-white">Get the AuroTap app</span>
-                <span className="block text-xs text-neutral-400">Faster booking and live tracking</span>
-              </span>
-              <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 px-3 py-1.5 text-xs font-semibold text-white">
-                <DownloadIcon className="h-3.5 w-3.5" />
-                Install
-              </span>
-            </button>
           ) : null}
 
           <section aria-labelledby="drawer-book">
             <h2 id="drawer-book" className="mb-2.5 px-1 text-sm font-bold text-slate-200">
               Book a service
             </h2>
-            <div className="grid grid-cols-1 gap-2 min-[320px]:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
               {SERVICES.map((s) => (
                 <Link
                   key={s.key}
@@ -980,12 +947,33 @@ export default function Header() {
                   }}
                   className="flex min-h-14 min-w-0 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] p-2 text-sm font-semibold text-white transition-colors hover:border-cyan-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 sm:gap-3 sm:p-3"
                 >
-                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-cyan-400/10 text-cyan-200" aria-hidden="true"><ServiceGlyph service={s.key} /></span>
-                  <span className="min-w-0 break-words leading-tight">{s.label}</span>
+                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-cyan-400/10 text-cyan-200" aria-hidden="true"><ServiceGlyph service={s.key} /></span>
+                  <span className="min-w-0 break-words leading-tight [overflow-wrap:anywhere]">{s.label}</span>
                 </Link>
               ))}
             </div>
           </section>
+
+          {/* Install card */}
+          {install.visible ? (
+            <button
+              type="button"
+              onClick={() => void onInstallClick()}
+              className="flex min-h-14 w-full items-center gap-2 rounded-xl border border-cyan-400/25 bg-gradient-to-br from-cyan-500/15 to-blue-600/10 p-2.5 text-left transition-colors hover:border-cyan-400/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-cyan-400/15 text-cyan-300">
+                <PhoneIcon />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block break-words text-sm font-bold leading-snug text-white">Get the AuroTap app</span>
+                <span className="mt-0.5 block break-words text-xs leading-snug text-slate-300">Faster booking and live tracking</span>
+              </span>
+              <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 px-2 py-1.5 text-xs font-semibold text-white">
+                <DownloadIcon className="h-3.5 w-3.5" />
+                Install
+              </span>
+            </button>
+          ) : null}
 
           <nav aria-label="Mobile">
             <ul className="divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
@@ -1017,6 +1005,15 @@ export default function Header() {
             </ul>
           </nav>
 
+          {hydrated && isLoggedIn && (
+            <section aria-label="Account shortcuts">
+              <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
+                <Link href={dashboardHref} prefetch={false} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center justify-center rounded-xl border border-white/15 px-2 text-center text-sm font-semibold text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">Dashboard</Link>
+                <Link href="/notifications" prefetch={false} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center justify-center rounded-xl border border-white/15 px-2 text-center text-sm font-semibold text-white hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">Notifications</Link>
+              </div>
+            </section>
+          )}
+
           <a
             href={WHATSAPP_HREF}
             target="_blank"
@@ -1029,7 +1026,7 @@ export default function Header() {
         </div>
 
         {/* Sticky footer actions */}
-        <div className="shrink-0 border-t border-white/10 bg-[#0A1628] px-4 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-2">
+        <div className="shrink-0 border-t border-white/10 bg-[#0A1628] px-3 pb-[max(.5rem,env(safe-area-inset-bottom))] pt-1.5 sm:px-4">
           {!hydrated ? null : isLoggedIn ? (
             <button
               type="button"
