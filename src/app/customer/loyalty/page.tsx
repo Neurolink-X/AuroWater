@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { getToken } from '@/lib/api-client';
 import { useAuth } from '@/hooks/useAuth';
+import BottomNav from '@/components/customer/BottomNav';
 import { parseLoyaltyPayload, type LoyaltyData, type LoyaltyEvent, type LoyaltyStreak } from '@/lib/loyalty';
 
 /* ───────────────────────── formatting ───────────────────────── */
@@ -283,9 +284,9 @@ export default function CustomerLoyaltyPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F1F7F8] px-4 pb-16 pt-5 text-[#16313D] sm:px-6 sm:pt-8">
+    <main className="min-h-screen bg-[#F1F7F8] px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 text-[#16313D] sm:px-6 sm:pt-8">
       <div className="mx-auto max-w-5xl">
-        <Link href="/customer/home" className={`inline-flex min-h-11 items-center text-sm font-semibold text-[#126F7A] hover:underline ${ring}`}>← Dashboard</Link>
+        <Link href="/customer/account" className={`inline-flex min-h-11 items-center text-sm font-semibold text-[#126F7A] hover:underline ${ring}`}>← Account</Link>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <Link href="/customer/subscriptions" className="flex min-h-16 items-center justify-between rounded-2xl border border-cyan-200 bg-white px-5 py-4 text-sm font-bold text-[#126F7A] shadow-sm hover:bg-cyan-50">
@@ -638,6 +639,7 @@ export default function CustomerLoyaltyPage() {
 //           <p className="mt-5 border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500">Only completed, paid subscription renewals earn points. Redemptions are checked again at checkout. Your balance and history are not changed just by opening this page.</p>
 //         </section>
 //       </div>
-//     </main>
+//       <BottomNav />
+    </main>
 //   );
 // }
