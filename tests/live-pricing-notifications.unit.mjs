@@ -57,7 +57,10 @@ test('notifications are discoverable and suppliers do not lose unread alerts on 
 
 test('mobile drawer keeps the notifications inbox accessible without eager fetching',()=>{
  const header=read('src/components/layout/Header.tsx').split("\n// // 'use client';")[0];
- const shortcuts=header.slice(header.indexOf('aria-label="Account shortcuts"'),header.indexOf('{/* Install card */}',header.indexOf('aria-label="Account shortcuts"')));
+ const start=header.indexOf('aria-label="Account shortcuts"');
+ const end=header.indexOf('href={WHATSAPP_HREF}',start);
+ assert.ok(start>header.indexOf('<nav aria-label="Mobile">') && end>start);
+ const shortcuts=header.slice(start,end);
  assert.match(shortcuts,/href="\/notifications" prefetch=\{false\}/);
  assert.match(shortcuts,/onClick=\{\(\) => setMobileOpen\(false\)\}/);
  assert.match(header,/\{hydrated && isLoggedIn && \(/);
