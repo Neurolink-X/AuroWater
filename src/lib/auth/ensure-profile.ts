@@ -105,7 +105,7 @@ export async function ensureProfileForUser(
       full_name: fullName || 'User',
       phone: metadataPhone,
       role,
-      status: role === 'supplier' || role === 'technician' ? 'pending_approval' : 'active',
+      status: role === 'supplier' || role === 'technician' ? 'pending' : 'active',
       city,
       referred_by: initialData.referred_by ?? null,
       avatar_url: avatarUrl,
