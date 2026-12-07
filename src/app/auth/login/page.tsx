@@ -1035,7 +1035,6 @@ export default function LoginPage() {
 //     (urlError
 //       ? (() => {
 //           try {
-//             return decodeURIComponent(urlError);
 //           } catch {
 //             return urlError;
 //           }
