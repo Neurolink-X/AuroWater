@@ -54,3 +54,11 @@ test('notifications are discoverable and suppliers do not lose unread alerts on 
   // OS push permission must remain a user gesture; no forced consent on dashboard load.
   assert.match(notifications, /Notification\.requestPermission\(\)/);
 });
+
+test('mobile drawer keeps the notifications inbox accessible without eager fetching',()=>{
+ const header=read('src/components/layout/Header.tsx').split("\n// // 'use client';")[0];
+ const shortcuts=header.slice(header.indexOf('aria-label="Account shortcuts"'),header.indexOf('{/* Install card */}',header.indexOf('aria-label="Account shortcuts"')));
+ assert.match(shortcuts,/href="\/notifications" prefetch=\{false\}/);
+ assert.match(shortcuts,/onClick=\{\(\) => setMobileOpen\(false\)\}/);
+ assert.match(header,/\{hydrated && isLoggedIn && \(/);
+});

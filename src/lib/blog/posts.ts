@@ -15,7 +15,7 @@ export type GuidePost = {
 export const GUIDE_POSTS: readonly GuidePost[] = [
   {
     slug: '20-litre-water-can-delivery-checklist-india',
-    title: '20-Litre Water Can Delivery in India: 7 Checks Before You Order',
+    title: 'Ordering a 20L Water Can? Check These 7 Things First',
     description: 'A practical guide to checking your PIN code, comparing complete water-can costs, confirming delivery slots, handling sealed containers and tracking your order.',
     publishAt: '2026-10-31T09:00:00+05:30',
     updatedAt: '2026-10-31T09:00:00+05:30',
@@ -54,7 +54,7 @@ export const GUIDE_POSTS: readonly GuidePost[] = [
   },
   {
     slug: 'how-to-check-20-litre-water-can-delivery',
-    title: 'How to check 20-litre drinking water delivery near you',
+    title: 'How to Find Drinking Water Delivery Near You',
     description: 'A practical checklist for choosing a 20-litre water can delivery service and checking local coverage.',
     publishAt: '2026-10-30T00:00:00+05:30',
     updatedAt: '2026-10-30T00:00:00+05:30',
@@ -67,7 +67,7 @@ export const GUIDE_POSTS: readonly GuidePost[] = [
   },
   {
     slug: 'when-to-book-ro-service-or-a-plumber',
-    title: 'RO purifier service or plumber: which one should you book?',
+    title: 'RO Not Working or Tap Leaking? Know Who to Call',
     description: 'Understand when an RO technician or a plumber may be appropriate for common water problems at home.',
     publishAt: '2026-11-01T09:00:00+05:30',
     updatedAt: '2026-10-30T00:00:00+05:30',

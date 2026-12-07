@@ -279,3 +279,45 @@ test('public weekly article actually renders attribution, current dates and safe
   assert.match(html, /application\/ld\+json/);
   assert.match(html, /Publisher: The Hindu/);
 });
+
+test('weekly public labels use readable dates and only real source-linked headlines',()=>{
+ const post=news.buildWeeklyPost([lead(1),lead(2)],now);
+ assert.equal(news.weeklyUpdateTitle(post),'Water insights: week of 15 Nov 2026');
+ assert.equal(news.weeklyUpdateHeadlines(post).length,2);
+ assert.ok(news.weeklyUpdateHeadlines(post).every(title=>title.startsWith('Drinking water')));
+ assert.equal(news.weeklyUpdateTitle({...post,category:'Guide'}),post.title);
+ assert.equal(news.weeklyUpdateTitle({...post,title:'Custom editorial headline'}),'Custom editorial headline');
+ assert.deepEqual(Array.from(news.weeklyUpdateHeadlines({sections:[{heading:'Unsafe lead',paragraphs:['Source: javascript:alert(1)']}]})),[]);
+ const page=read('src/app/blog/page.tsx');
+ assert.ok(!page.includes('}\\n          <span'));
+ assert.match(page,/post\.category !== WEEKLY_NEWS_CATEGORY/);
+ assert.match(page,/post\.category === WEEKLY_NEWS_CATEGORY/);
+ assert.match(page,/lead\?\.title \|\| weeklyUpdateTitle\(post\)/);
+ assert.match(page,/not independently fact-checked/);
+});
+
+test('weekly edition previews show distinct headlines, original publisher metadata and exact article anchors',async()=>{
+ const post=news.buildWeeklyPost([lead(1),lead(2),lead(3)],now);
+ const guide={...post,publishAt:post.publish_at,updatedAt:post.updated_at};
+ const stories=news.weeklyUpdateStories(guide);
+ assert.equal(stories.length,3);
+ assert.equal(stories[0].sectionId,'section-2');
+ assert.equal(stories[0].publisher,'The Hindu');
+ assert.equal(stories[0].sourceDate,'2026-11-15');
+ const Link=({children,href,prefetch: _prefetch,...props})=>React.createElement('a',{...props,href},children);
+ const page=moduleFrom('src/app/blog/page.tsx',{
+  'next/link':{default:Link},'next/image':{default:()=>null},
+  '@/lib/blog/managed-posts':{allPublishedGuides:async()=>[guide]},
+  '@/lib/blog/reviewed-news':{publishedNews:()=>[]},'@/lib/blog/weekly-news':news,
+ });
+ const html=renderToStaticMarkup(await page.default());
+ for(const story of stories){
+  assert.ok(html.includes(story.title));
+  assert.ok(html.includes('/blog/'+guide.slug+'#'+story.sectionId));
+ }
+ assert.match(html,/Also in this edition/);
+ assert.match(html,/The Hindu/);
+ assert.match(html,/Read full edition/);
+ assert.match(html,/not independently fact-checked/);
+ assert.doesNotMatch(html,/Includes \d+ more water-related/);
+});

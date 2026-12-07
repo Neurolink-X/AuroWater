@@ -3,6 +3,7 @@ import { pricingFaqs } from '@/lib/pricing/presentation';
 
 import Link from 'next/link';
 import BookingIntentLink from '@/components/navigation/BookingIntentLink';
+import ServiceGlyph from '@/components/navigation/ServiceGlyph';
 import Image from 'next/image';
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { TRUST_REVIEWS } from '@/lib/trust-reviews';
@@ -385,7 +386,12 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         .hero-h{font-family:var(--font-display);font-weight:800;font-size:clamp(2.1rem,5.2vw,4.4rem);line-height:1.07;letter-spacing:-.5px;color:#fff;padding-block:.04em}
         .hero-hi{font-family:'Noto Sans Devanagari',system-ui,sans-serif;font-weight:700;font-size:clamp(1.8rem,5vw,3.4rem);line-height:1.35;color:#fff}
         .hero-acc{color:#B1E8FF}
-        .aw-hero-copy h1{text-shadow:0 1px 4px rgba(0,22,40,.18)}
+        .aw-hero-copy h1{text-shadow:0 2px 6px rgba(0,22,40,.30);max-width:36rem}
+        .aw-hero-copy .hero-hi .hero-acc{color:#FFFFFF}
+        .aw-hero-bg .hero-h.hero-acc{font-size:clamp(1.4rem,3vw,2.5rem);line-height:1.2;font-weight:700}
+        .hero-price-line>span{color:#D5F6FF}
+        .aw-hero-actions>a>svg{flex-shrink:0}
+        .aw-hero-actions>a>span{min-width:0}
         .aw-price-art{display:block;width:var(--aw-art-size);height:var(--aw-art-size);pointer-events:none;background-image:url('/images/price-card-products-v2.webp');background-size:400% 100%;background-repeat:no-repeat;transition:transform .18s ease-out}
         @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.aw-price-card:hover .aw-price-art{transform:translateY(-2px)}}
         @media (min-width:1024px) and (max-width:1279px){.aw-price-card{--aw-art-size:26px}}
@@ -456,6 +462,13 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                   /* Mobile LCP must paint from SSR HTML, not await Framer Motion hydration. */
                   .aw-hero-copy,.aw-hero-visual{opacity:1!important;transform:none!important}
                 }
+        @media (max-width:639px){
+          .aw-hero-bg .hero-h.hero-acc{font-size:clamp(1.25rem,5.6vw,1.8rem)}
+          .aw-hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.625rem}
+          .aw-hero-actions>a{padding-inline:.625rem;flex-wrap:nowrap;text-align:center;line-height:1.2}
+          .aw-hero-actions>a:first-child{grid-column:1/-1}
+        }
+        @media (max-width:339px){.aw-hero-actions{grid-template-columns:minmax(0,1fr)}}
         @media (max-width:359px){.aw-hero-bg .hero-price-line{white-space:normal}}
         .aw-campaign-rail{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding:5px 2px 14px}
         .aw-campaign-card{flex:0 0 min(84vw,340px);scroll-snap-align:start;position:relative;isolation:isolate;overflow:hidden}
@@ -473,24 +486,24 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         <section className="aw-hero-bg relative min-h-screen flex flex-col overflow-x-clip">
           <div className="absolute inset-0 pointer-events-none aw-dots" style={{ opacity: 0.028 }} aria-hidden="true" />
           <div className="relative z-10 flex-1 flex items-center">
-            <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-10 sm:py-16 lg:py-20 w-full">
+            <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-7 sm:py-16 lg:py-20 w-full">
               <div className="grid grid-cols-1 lg:grid-cols-[1.1fr,1fr] gap-7 lg:gap-12 items-center">
 
                 <div className="aw-hero-copy">
                   <div className="hero-eyebrow" role="status"><span className="aw-live" aria-hidden="true" />{directoryState === 'ready' && LIVE_CITIES.length > 0 ? `Check live coverage in ${LIVE_CITY_NAMES}` : directoryState === 'loading' ? 'Checking current city coverage…' : 'Check availability for your address'}</div>
-                  <h1 className="mb-6">
+                  <h1 className="mb-4 sm:mb-6">
                     <span className="hero-hi block">शुद्ध पानी। <span className="hero-acc">सीधे आपके दरवाज़े तक।</span></span>
                     {/* Keep mobile heading line-height stable during initial pricing verification. */}
-                    <span className="hero-h hero-price-line block mt-2">RO Water from{' '}<span className="inline whitespace-nowrap" aria-live="polite">{pricingReady ? `${displayPrice(currentNormal)},` : <span className="opacity-60" aria-label={pricingError ? 'Check live price during booking' : 'Loading live price'}>…</span>}</span></span>
+                    <span className="hero-h hero-price-line block mt-2">{pricingReady ? 'RO Water from ' : 'RO Water '}<span className="inline whitespace-nowrap" aria-live="polite">{pricingReady ? displayPrice(currentNormal) : 'Delivery'}</span></span>
                     <span className="hero-h block mt-1 hero-acc">Plumber &amp; Tank Cleaning too.</span>
                   </h1>
-                  <p className="hero-sub mb-8">
+                  <p className="hero-sub mb-5 sm:mb-8">
                     Order 20L RO cans, book a plumber or schedule water tank cleaning. See the price before you confirm, and lock your price with a monthly plan.
                   </p>
-                  <div className="aw-hero-actions flex flex-wrap gap-3 mb-8">
-                    <BookingIntentLink href="/book?service=water_can" className="aw-btn px-7 py-3.5 text-sm sm:text-base">💧 Order Water</BookingIntentLink>
-                    <BookingIntentLink href="/book?service=plumbing" className="aw-btn-ol px-6 py-3.5 text-sm sm:text-base">🔧 Book Plumber</BookingIntentLink>
-                    <BookingIntentLink href="/book?service=tank_cleaning" className="aw-btn-ol px-6 py-3.5 text-sm sm:text-base">🧽 Clean My Tank</BookingIntentLink>
+                  <div className="aw-hero-actions flex flex-wrap gap-3 mb-6 sm:mb-8">
+                    <BookingIntentLink href="/book?service=water_can" className="aw-btn px-7 py-3.5 text-sm sm:text-base"><ServiceGlyph service="water_can" /><span>Order Water</span></BookingIntentLink>
+                    <BookingIntentLink href="/book?service=plumbing" className="aw-btn-ol px-6 py-3.5 text-sm sm:text-base"><ServiceGlyph service="plumbing" /><span>Book Plumber</span></BookingIntentLink>
+                    <BookingIntentLink href="/book?service=tank_cleaning" className="aw-btn-ol px-6 py-3.5 text-sm sm:text-base"><ServiceGlyph service="tank_cleaning" /><span>Clean My Tank</span></BookingIntentLink>
                   </div>
                   <div className="aw-price-grid gap-3">
                     {[
