@@ -15,7 +15,7 @@ const description =
   `Check current 20L RO water prices, plumber and water tank cleaning availability by PIN code and service area. ` +
   `Monthly plans lock your price for up to ${MAX_LOCK_MONTHS} months. Clear prices before you confirm. Cash + UPI.`;
 
-export const viewport: Viewport = { themeColor: '#020c18', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#0754B8', width: 'device-width', initialScale: 1 };
 
 const allowIndexing = canIndexDeployment({
   vercelEnv: process.env.VERCEL_ENV,

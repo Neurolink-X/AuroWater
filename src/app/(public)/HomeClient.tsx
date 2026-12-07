@@ -137,10 +137,10 @@ function PricingSection({ normal, chilled, deliveryFee, plumberFee, tankFee }: {
         <p className="mt-4 text-center text-xs leading-relaxed text-slate-500">Plan availability and any price-lock terms are shown before you confirm your booking.</p>
 
         {/* Calculator */}
-        <div className="rounded-3xl bg-slate-900 text-white p-6 sm:p-8 grid lg:grid-cols-2 gap-8">
+        <div className="rounded-3xl bg-[#0B3064] text-white p-6 sm:p-8 grid lg:grid-cols-2 gap-8">
           <div>
             <h3 className="font-display text-xl font-extrabold">Savings calculator</h3>
-            <p className="text-sm text-slate-400 mt-1">Enter what you pay today. We compare it with your AuroTap plan price. Nothing is assumed about other suppliers.</p>
+            <p className="text-sm text-blue-100 mt-1">Enter what you pay today. We compare it with your AuroTap plan price. Nothing is assumed about other suppliers.</p>
             <div className="mt-5 flex gap-2" role="group" aria-label="Water type">
               {(['normal', 'chilled'] as const).map(t => (
                 <button key={t} type="button" onClick={() => setType(t)} aria-pressed={type === t}
@@ -161,10 +161,10 @@ function PricingSection({ normal, chilled, deliveryFee, plumberFee, tankFee }: {
           </div>
 
           <div aria-live="polite" className="rounded-2xl bg-white/[0.05] border border-white/10 p-5 flex flex-col justify-center">
-            <p className="text-xs text-slate-400">Illustrative quantity: <strong className="text-white">{plan.name}</strong></p>
-            <p className="mt-1 text-3xl font-extrabold">₹{fmt(eff)} <span className="text-sm font-medium text-slate-400">per can</span></p>
+            <p className="text-xs text-blue-100">Illustrative quantity: <strong className="text-white">{plan.name}</strong></p>
+            <p className="mt-1 text-3xl font-extrabold">₹{fmt(eff)} <span className="text-sm font-medium text-blue-100">per can</span></p>
             <p className="text-sm text-slate-300">≈ ₹{fmt(monthly)} / month for {qtyOk ? qty : 0} cans</p>
-            {feeMonthly > 0 && <p className="text-xs text-slate-400">Includes about ₹{fmt(feeMonthly)} / month in delivery fees ({ORDER_FEES.assumedDeliveriesPerMonth} deliveries).</p>}
+            {feeMonthly > 0 && <p className="text-xs text-blue-100">Includes about ₹{fmt(feeMonthly)} / month in delivery fees ({ORDER_FEES.assumedDeliveriesPerMonth} deliveries).</p>}
             {curOk && qtyOk && (
               <div className="mt-4 border-t border-white/10 pt-4">
                 {diff > 0 ? (
@@ -333,26 +333,26 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
   return (
     <>
       <style>{`
-        :root{--navy:#020c18;--font-display:'Bricolage Grotesque','Syne',system-ui,sans-serif;--font-body:'DM Sans',system-ui,sans-serif;--fd:var(--font-display);--glass:rgba(7,30,52,.65);--glass-b:rgba(14,165,233,.16)}
-        *,*::before,*::after{box-sizing:border-box}
-        body{font-family:var(--font-body);background:var(--navy)}
-        .font-display{font-family:var(--font-display)}
+        .aw-home{--navy:#0B3064;--font-display:'Bricolage Grotesque','Syne',system-ui,sans-serif;--font-body:'DM Sans',system-ui,sans-serif;--fd:var(--font-display);--glass:rgba(255,255,255,.10);--glass-b:rgba(255,255,255,.24)}
+        .aw-home,.aw-home *,.aw-home *::before,.aw-home *::after{box-sizing:border-box}
+        .aw-home{font-family:var(--font-body);background:#F8FAFC}
+        .aw-home .font-display{font-family:var(--font-display)}
         .hero-h{font-family:var(--font-display);font-weight:800;font-size:clamp(2.1rem,5.2vw,4.4rem);line-height:1.07;letter-spacing:-.5px;color:#fff;padding-block:.04em}
         .hero-hi{font-family:'Noto Sans Devanagari',system-ui,sans-serif;font-weight:700;font-size:clamp(1.8rem,5vw,3.4rem);line-height:1.35;color:#fff}
-        .hero-acc{color:#60A5FA}
-        .hero-sub{font-size:clamp(.95rem,1.8vw,1.15rem);line-height:1.65;color:rgba(255,255,255,.66);max-width:34rem}
-        .hero-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:5px 14px;border-radius:99px;background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.28);font-size:11px;font-weight:700;color:#93C5FD;margin-bottom:18px}
-        @keyframes aw-grad{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+        .hero-acc{color:#BDEBFF}
+        .hero-sub{font-size:clamp(.95rem,1.8vw,1.15rem);line-height:1.65;color:#F1F8FF;max-width:34rem}
+        .hero-eyebrow{display:inline-flex;align-items:center;gap:7px;padding:5px 14px;border-radius:99px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.32);font-size:11px;font-weight:700;color:#FFFFFF;margin-bottom:18px}
         @keyframes aw-mql{from{transform:translateX(0)}to{transform:translateX(-50%)}}
         @keyframes aw-mqr{from{transform:translateX(-50%)}to{transform:translateX(0)}}
         @keyframes aw-dot{0%,100%{opacity:1}50%{opacity:.45}}
-        .aw-btn{background:linear-gradient(135deg,#0284c7,#0ea5e9 40%,#22d3ee);background-size:200% 200%;animation:aw-grad 3s ease infinite;color:#fff;font-family:var(--fd);font-weight:700;border-radius:999px;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;box-shadow:0 10px 30px rgba(14,165,233,.32);transition:transform .18s,box-shadow .18s}
-        .aw-btn:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(14,165,233,.5)}
+        .aw-btn{background:#0754B8;color:#fff;font-family:var(--fd);font-weight:700;border-radius:999px;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;box-shadow:0 4px 12px rgba(7,84,184,.16);transition:transform .18s,box-shadow .18s}
+        .aw-btn:hover{background:#06458F;transform:translateY(-1px);box-shadow:0 6px 14px rgba(7,84,184,.22)}
         .aw-btn:disabled{opacity:.58;cursor:not-allowed;animation:none}
-        .aw-btn-ol{display:inline-flex;align-items:center;gap:8px;text-decoration:none;border:1.5px solid rgba(14,165,233,.38);color:#bae6fd;font-family:var(--fd);font-weight:600;border-radius:999px;background:rgba(14,165,233,.07);transition:background .18s}
-        .aw-btn-ol:hover{background:rgba(14,165,233,.16)}
-        .aw-btn:focus-visible,.aw-btn-ol:focus-visible,.aw-tab:focus-visible{outline:2px solid #7dd3fc;outline-offset:3px}
-        .aw-glass{background:var(--glass);backdrop-filter:blur(24px);border:1px solid var(--glass-b);border-radius:20px}
+        .aw-btn-ol{display:inline-flex;align-items:center;gap:8px;text-decoration:none;border:1.5px solid rgba(255,255,255,.58);color:#FFFFFF;font-family:var(--fd);font-weight:600;border-radius:999px;background:rgba(255,255,255,.08);transition:background .18s}
+        .aw-btn-ol:hover{background:rgba(255,255,255,.18)}
+        .aw-btn:focus-visible,.aw-btn-ol:focus-visible,.aw-tab:focus-visible{outline:2px solid #0754B8;outline-offset:3px}
+        .aw-hero-bg .aw-btn:focus-visible,.aw-home #pricing .aw-tab:focus-visible,.aw-home #pricing .aw-btn:focus-visible,.aw-home .aw-btn-ol:focus-visible{outline-color:#FFFFFF}
+        .aw-glass{background:var(--glass);border:1px solid var(--glass-b);border-radius:20px}
         /* Cut continuous paint work on touch devices; keep desktop motion. */
         /* Native vertical scrolling must remain on the document, not a nested
            overflow-x:hidden element. Slow phones should not paint continuous
@@ -364,7 +364,6 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
           .aw-hero-bg { background-attachment:scroll }
 
           .aw-btn,.aw-mql,.aw-mqr,.aw-live {animation:none!important}
-          .aw-glass {backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
           .aw-mql,.aw-mqr {transform:none!important}
         }
         @media (prefers-reduced-motion:reduce) {
@@ -378,7 +377,13 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         .aw-tab.active{background:linear-gradient(135deg,#0284c7,#0ea5e9);border-color:transparent;color:#fff}
         .aw-input{background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:12px 16px;font-size:.875rem;color:#0f172a;width:100%;outline:none}
         .aw-input:focus{border-color:#0ea5e9;box-shadow:0 0 0 3px rgba(14,165,233,.15)}
-        .aw-hero-bg{background:radial-gradient(ellipse 85% 65% at 18% 18%,rgba(14,165,233,.22),transparent 68%),radial-gradient(ellipse 65% 55% at 82% 72%,rgba(6,182,212,.17),transparent 68%),linear-gradient(165deg,#020c18,#041424 55%,#020c18)}
+        .aw-hero-bg{background:linear-gradient(135deg,#0754B8 0%,#064A9B 60%,#08376E 100%)}
+        .aw-hero-bg .aw-btn{background:#FFFFFF;color:#0754B8;box-shadow:0 4px 12px rgba(0,0,0,.13)}
+        .aw-hero-bg .aw-btn:hover{background:#EAF5FF}
+        .aw-home #services .aw-glass,.aw-home #how-it-works .aw-glass{background:#FFFFFF;border-color:#D8E6F5;box-shadow:0 4px 14px rgba(11,48,100,.05)}
+        .aw-home #services .aw-tab{background:#FFFFFF;border-color:#CADCF0;color:#124B85;min-height:44px}
+        .aw-home #services .aw-tab.active{background:#0754B8;color:#FFFFFF;border-color:#0754B8}
+        .aw-home #services .aw-tab:focus-visible{outline-color:#0754B8}
         .aw-dots{background-image:radial-gradient(circle,#38bdf8 1px,transparent 1px);background-size:48px 48px}
         .aw-live{width:8px;height:8px;border-radius:50%;background:#4ade80;animation:aw-dot 2s ease-in-out infinite}
         .aw-mql{animation:aw-mql 42s linear infinite}.aw-mqr{animation:aw-mqr 48s linear infinite}
@@ -407,14 +412,14 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         @media(prefers-reduced-motion:reduce){.aw-mql,.aw-mqr,.aw-btn,.aw-live{animation:none}}
       `}</style>
 
-      <div className="min-h-screen overflow-x-clip" style={{ background: 'var(--navy)' }}>
+      <div className="aw-home min-h-screen overflow-x-clip">
 
         {/* ═══ HERO ═══ */}
         <section className="aw-hero-bg relative min-h-screen flex flex-col overflow-x-clip">
           <div className="absolute inset-0 pointer-events-none aw-dots" style={{ opacity: 0.028 }} aria-hidden="true" />
           <div className="relative z-10 flex-1 flex items-center">
-            <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-20 w-full">
-              <div className="grid grid-cols-1 lg:grid-cols-[1.1fr,1fr] gap-12 items-center">
+            <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-10 sm:py-16 lg:py-20 w-full">
+              <div className="grid grid-cols-1 lg:grid-cols-[1.1fr,1fr] gap-7 lg:gap-12 items-center">
 
                 <motion.div className="aw-hero-copy" initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7 }}>
                   <div className="hero-eyebrow"><span className="aw-live" aria-hidden="true" />Check live coverage in {LIVE_CITY_NAMES}</div>
@@ -439,13 +444,13 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                       [`${MAX_LOCK}mo`, 'Price lock on plans'],
                       [displayPrice(currentTank), 'Tank cleaning from'],
                     ].map(([v, l]) => (
-                      <div key={l} className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3">
+                      <div key={l} className="rounded-xl border border-white/25 bg-white/[0.12] px-4 py-3">
                         <div className={`flex min-h-7 items-center whitespace-nowrap font-black text-white ${!pricingReady && l !== 'Price lock on plans' ? 'text-sm' : 'text-xl'}`}>{v}</div>
-                        <div className="mt-1 text-xs text-slate-300">{l}</div>
+                        <div className="mt-1 text-xs text-blue-50">{l}</div>
                       </div>
                     ))}
                   </div>
-                  <p className="mt-4 text-xs text-slate-400">Cash + UPI where available · Hindi &amp; English support</p>
+                  <p className="mt-4 text-xs text-blue-100">Cash + UPI where available · Hindi &amp; English support</p>
                 </motion.div>
 
                 <motion.div className="aw-hero-visual flex flex-col gap-4" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15, duration: 0.7 }}>
@@ -455,7 +460,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                       { src: '/Friendly Kitchen Water Service Team.png', alt: 'Illustrative scene of a water can being delivered at a doorstep', tag: 'How delivery works', priority: false },
                       { src: '/mentinence image.png', alt: 'Illustrative plumbing and tank-care scene', tag: 'Plumbing & tanks', priority: false },
                     ].map(im => (
-                      <figure key={im.tag} className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]">
+                      <figure key={im.tag} className="relative overflow-hidden rounded-2xl border border-white/25 bg-white/[0.12]">
                         <div className="relative aspect-[4/3] w-full">
                           <Image src={im.src} alt={im.alt} fill priority={im.priority} sizes="(max-width:640px) 100vw, 18vw" className="object-cover" />
                         </div>
@@ -465,13 +470,13 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                   </div>
 
                   <div className="aw-glass p-5">
-                    <p className="font-display text-sm font-bold text-emerald-300 mb-3">Reasons to consider AuroTap</p>
+                    <p className="font-display text-sm font-bold text-white mb-3">Reasons to consider AuroTap</p>
                     <ul className="space-y-2.5">
                       {[pricingReady ? `Pay ₹${currentNormal} per 20L can, ₹${currentChilled} for chilled` : 'Live water prices are loading', `Recurring delivery options; eligibility and price locks are confirmed at booking`, pricingReady ? `Plumbing service estimates start from ₹${currentPlumbing}; verify any visit fee at checkout` : 'Plumbing charges are confirmed at checkout', pricingReady ? `Tank cleaning priced by size from ₹${currentTank}` : 'Tank cleaning prices depend on size and location'].map(i => (
-                        <li key={i} className="flex items-start gap-2.5 text-sm text-sky-100/80"><span className="text-sky-400 text-xs mt-1">◆</span>{i}</li>
+                        <li key={i} className="flex items-start gap-2.5 text-sm text-blue-50"><span className="text-cyan-200 text-xs mt-1">◆</span>{i}</li>
                       ))}
                     </ul>
-                    <Link href="#pricing" className="mt-4 inline-block text-sm font-bold text-sky-300 hover:underline">Calculate your savings →</Link>
+                    <Link href="#pricing" className="mt-4 inline-block text-sm font-bold text-white underline-offset-4 hover:underline">Calculate your savings →</Link>
                   </div>
                 </motion.div>
               </div>
@@ -488,21 +493,21 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
               <span className="text-xs text-slate-500">Swipe to explore →</span>
             </div>
             <div className="aw-campaign-rail" role="region" aria-label="Swipeable service highlights" tabIndex={0}>
-              <BookingIntentLink href="/book?service=water_can" className="aw-campaign-card rounded-2xl bg-gradient-to-br from-sky-900 to-cyan-700 p-5 text-white shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600">
+              <BookingIntentLink href="/book?service=water_can" className="aw-campaign-card rounded-2xl bg-gradient-to-br from-blue-700 to-sky-700 p-5 text-white shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600">
                 <span className="aw-campaign-spark" aria-hidden="true">💧</span>
                 <p className="text-xs font-bold uppercase tracking-widest text-cyan-200">Everyday essential</p>
                 <h3 className="mt-2 text-xl font-extrabold">RO water to your doorstep</h3>
                 <p className="mt-2 max-w-[240px] text-sm text-sky-100">20L normal from {displayPrice(currentNormal)}. Confirm availability and final price at checkout.</p>
                 <span className="mt-4 inline-block rounded-full bg-white px-4 py-2 text-xs font-bold text-sky-900">Order water →</span>
               </BookingIntentLink>
-              <BookingIntentLink href="/book?service=plumbing" className="aw-campaign-card rounded-2xl bg-gradient-to-br from-indigo-900 to-violet-700 p-5 text-white shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+              <BookingIntentLink href="/book?service=plumbing" className="aw-campaign-card rounded-2xl bg-gradient-to-br from-indigo-700 to-violet-700 p-5 text-white shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
                 <span className="aw-campaign-spark" aria-hidden="true">🔧</span>
                 <p className="text-xs font-bold uppercase tracking-widest text-violet-200">Home maintenance</p>
                 <h3 className="mt-2 text-xl font-extrabold">A plumber when you need one</h3>
                 <p className="mt-2 max-w-[240px] text-sm text-indigo-100">Tell us the problem. Check serviceability and charges before confirming.</p>
                 <span className="mt-4 inline-block rounded-full bg-white px-4 py-2 text-xs font-bold text-indigo-900">Find a plumber →</span>
               </BookingIntentLink>
-              <BookingIntentLink href="/book?service=tank_cleaning" className="aw-campaign-card rounded-2xl bg-gradient-to-br from-emerald-900 to-teal-700 p-5 text-white shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
+              <BookingIntentLink href="/book?service=tank_cleaning" className="aw-campaign-card rounded-2xl bg-gradient-to-br from-emerald-700 to-teal-700 p-5 text-white shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
                 <span className="aw-campaign-spark" aria-hidden="true">✨</span>
                 <p className="text-xs font-bold uppercase tracking-widest text-teal-200">Seasonal home care</p>
                 <h3 className="mt-2 text-xl font-extrabold">Refresh your water tank</h3>
@@ -528,12 +533,11 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         {pricingReady ? <PricingSection normal={currentNormal} chilled={currentChilled} deliveryFee={currentDeliveryFee} plumberFee={currentPlumbing} tankFee={currentTank} /> : <section id="pricing" role="status" aria-live="polite" className="mx-auto max-w-5xl px-5 py-10"><div className="h-8 w-48 animate-pulse rounded-lg bg-slate-200 motion-reduce:animate-none"/><div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">{[0,1,2,3].map(n=><div key={n} className="h-24 animate-pulse rounded-2xl bg-slate-200 motion-reduce:animate-none"/>)}</div>{pricingError && <button type="button" onClick={() => void refreshSettings()} className="mt-4 rounded-lg border border-slate-400 px-4 py-2 text-sm font-semibold">Retry live prices</button>}</section> }
 
         {/* ═══ SERVICES ═══ */}
-        <div className="bg-slate-50"><Wave flip color="var(--navy)" /></div>
-        <section id="services" className="py-16 sm:py-20 relative overflow-hidden" style={{ background: 'var(--navy)' }}>
+        <section id="services" className="py-12 sm:py-16 relative bg-[#EAF4FF] overflow-hidden">
           <div className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
             <div className="text-center mb-10">
-              <span className="aw-badge">What we offer</span>
-              <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-white">Water first. Plumbing and tank care when you need them.</h2>
+              <span className="aw-badge aw-badge-dk">What we offer</span>
+              <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900">Water first. Plumbing and tank care when you need them.</h2>
             </div>
             <div className="flex justify-center gap-2 flex-wrap mb-8" role="tablist">
               {liveServices.map((x, i) => (
@@ -546,12 +550,12 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                   <div className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl flex-shrink-0" style={{ background: `${s.accent}22`, border: `1.5px solid ${s.accent}55` }}>{s.icon}</div>
                   <div className="flex-1">
                     <div className="flex items-center flex-wrap gap-2 mb-2">
-                      <h3 className="font-display text-xl font-extrabold text-white">{s.title}</h3>
-                      <span className="rounded-full text-xs font-bold px-3 py-0.5 border" style={{ background: `${s.accent}22`, borderColor: `${s.accent}55`, color: s.accent }}>{s.badge}</span>
+                      <h3 className="font-display text-xl font-extrabold text-slate-900">{s.title}</h3>
+                      <span className="rounded-full text-xs font-bold px-3 py-0.5 border" style={{ background: `${s.accent}22`, borderColor: `${s.accent}55`, color: '#124B85' }}>{s.badge}</span>
                     </div>
-                    <p className="text-sky-100/70 mb-5">{s.body}</p>
+                    <p className="text-slate-700 mb-5">{s.body}</p>
                     <div className="flex flex-wrap gap-2 mb-6">
-                      {s.features.map(f => <span key={f} className="text-xs font-semibold rounded-full border border-emerald-400/25 bg-emerald-400/10 text-emerald-300 px-3 py-1">✓ {f}</span>)}
+                      {s.features.map(f => <span key={f} className="text-xs font-semibold rounded-full border border-emerald-200 bg-emerald-50 text-emerald-800 px-3 py-1">✓ {f}</span>)}
                     </div>
                     <BookingIntentLink href={s.href} className="aw-btn px-7 py-3 text-sm">{s.cta} →</BookingIntentLink>
                   </div>
@@ -559,7 +563,6 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
               </motion.div>
             </AnimatePresence>
           </div>
-          <div className="mt-16"><Wave color="#f8fafc" /></div>
         </section>
 
         {/* ═══ WHY ═══ */}
@@ -686,21 +689,19 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         )}
 
         {/* ═══ HOW IT WORKS ═══ */}
-        <div className="bg-slate-50"><Wave flip color="var(--navy)" /></div>
-        <section id="how-it-works" className="py-16 sm:py-20 relative" style={{ background: 'var(--navy)' }}>
+        <section id="how-it-works" className="py-12 sm:py-16 relative bg-[#EAF4FF]">
           <div className="max-w-5xl mx-auto px-5 sm:px-8">
-            <div className="text-center mb-10"><span className="aw-badge">Simple process</span><h2 className="font-display text-3xl sm:text-4xl font-extrabold text-white">How it works</h2></div>
+            <div className="text-center mb-10"><span className="aw-badge aw-badge-dk">Simple process</span><h2 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900">How it works</h2></div>
             <ol className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {STEPS.map((x, i) => (
                 <li key={x.t} className="aw-glass flex flex-col items-center text-center p-7">
                   <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-400 flex items-center justify-center text-2xl mb-4">{x.icon}</div>
-                  <h3 className="font-display text-base font-extrabold text-white mb-2">{i + 1}. {x.t}</h3>
-                  <p className="text-sm text-slate-300/80 leading-relaxed">{x.b}</p>
+                  <h3 className="font-display text-base font-extrabold text-slate-900 mb-2">{i + 1}. {x.t}</h3>
+                  <p className="text-sm text-slate-700 leading-relaxed">{x.b}</p>
                 </li>
               ))}
             </ol>
           </div>
-          <div className="mt-16"><Wave color="#f8fafc" /></div>
         </section>
 
         {/* Discoverable editorial guidance. Keep articles independent of promotions. */}
@@ -803,7 +804,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
                 <div key={x.t} className="rounded-3xl p-7" style={{ border: `1.5px solid ${x.b}`, background: 'rgba(255,255,255,.04)' }}>
                   <div className="text-3xl mb-3">{x.i}</div>
                   <h3 className="font-display text-lg font-extrabold text-white mb-2">{x.t}</h3>
-                  <p className="text-sm text-slate-300/80 mb-5 leading-relaxed">{x.d}</p>
+                  <p className="text-sm text-blue-100 mb-5 leading-relaxed">{x.d}</p>
                   <Link href={x.h} className={`inline-flex rounded-full bg-gradient-to-r ${x.c} text-white px-6 py-3 text-sm font-bold font-display hover:opacity-90`}>Apply now →</Link>
                 </div>
               ))}
@@ -816,7 +817,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
           <div className="relative max-w-4xl mx-auto px-5 sm:px-8 text-center">
             <span className="aw-badge">Get started today</span>
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight mb-5">Water shouldn&apos;t be a daily headache.</h2>
-            <p className="text-base sm:text-lg text-slate-300/80 mb-8 max-w-2xl mx-auto leading-relaxed">Cans filled, taps fixed, tanks cleaned. One platform, clear prices, price-locked monthly plans.</p>
+            <p className="text-base sm:text-lg text-blue-100 mb-8 max-w-2xl mx-auto leading-relaxed">Cans filled, taps fixed, tanks cleaned. One platform, clear prices, price-locked monthly plans.</p>
             <div className="flex flex-wrap justify-center gap-3">
               <BookingIntentLink href="/book" className="aw-btn px-8 py-4 text-base">💧 Start in 30 seconds →</BookingIntentLink>
               <Link href="#pricing" className="aw-btn-ol px-8 py-4 text-base">See pricing &amp; savings</Link>
