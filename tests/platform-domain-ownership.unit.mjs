@@ -10,7 +10,9 @@ import {
 
 test('all shared modules have explicit, valid, duplicate-free safety-domain ownership', () => {
   const known = new Set(Object.keys(DOMAIN_CONTRACTS));
-  assert.equal(Object.keys(EXPLICIT_RUNTIME_OWNERS).length, 45);
+  assert.equal(Object.keys(EXPLICIT_RUNTIME_OWNERS).length, 47);
+  assert.deepEqual(EXPLICIT_RUNTIME_OWNERS['src/components/navigation/MenuGlyph.tsx'], ['auth','booking']);
+  assert.deepEqual(EXPLICIT_RUNTIME_OWNERS['src/components/navigation/ServiceGlyph.tsx'], ['booking']);
   for (const [path, domains] of Object.entries(EXPLICIT_RUNTIME_OWNERS)) {
     assert.match(path, /^src\//);
     assert.ok(domains.length, `No domain for ${path}`);
