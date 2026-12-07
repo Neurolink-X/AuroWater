@@ -428,12 +428,12 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         .aw-tab.active{background:linear-gradient(135deg,#0284c7,#0ea5e9);border-color:transparent;color:#fff}
         .aw-input{background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:12px 16px;font-size:.875rem;color:#0f172a;width:100%;outline:none}
         .aw-input:focus{border-color:#0ea5e9;box-shadow:0 0 0 3px rgba(14,165,233,.15)}
-        .aw-hero-bg{background:linear-gradient(135deg,#214E73 0%,#1C4668 48%,#143B59 100%)}
-        .aw-hero-bg::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(12,30,49,.16) 0,rgba(12,30,49,.10) 260px,transparent 480px)}
+        .aw-hero-bg{background:linear-gradient(135deg,#075A99 0%,#07558B 48%,#096379 100%)}
+        .aw-hero-bg::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(12,30,49,.08) 0,rgba(12,30,49,.04) 260px,transparent 480px)}
         .aw-hero-bg .aw-btn{background:#65D9FF;color:#083451;font-weight:800;box-shadow:0 3px 0 rgba(0,25,49,.22),0 5px 12px rgba(0,25,49,.16)}
         .aw-hero-bg .aw-btn:hover{background:#8EE7FF}
-        .aw-hero-bg .aw-btn-ol{background:#204D70;border-color:#65D9FF;color:#F4FAFF;font-weight:800;box-shadow:0 2px 0 rgba(0,25,49,.2),0 4px 9px rgba(0,25,49,.12)}
-        .aw-hero-bg .aw-btn-ol:hover{background:#285D80}
+        .aw-hero-bg .aw-btn-ol{background:#E4F7FF;border-color:#E4F7FF;color:#083451;font-weight:800;box-shadow:0 2px 0 rgba(0,25,49,.2),0 4px 9px rgba(0,25,49,.12)}
+        .aw-hero-bg .aw-btn-ol:hover{background:#FFFFFF}
         .aw-hero-bg .aw-btn:active,.aw-hero-bg .aw-btn-ol:active{box-shadow:0 2px 5px rgba(0,25,65,.24);transform:translateY(1px)}
         @media (prefers-reduced-motion:reduce){.aw-hero-bg .aw-btn,.aw-hero-bg .aw-btn-ol{transition:none;transform:none}}
         .aw-home #services .aw-glass,.aw-home #how-it-works .aw-glass{background:#FFFFFF;border-color:#D8E6F5;box-shadow:0 4px 14px rgba(11,48,100,.05)}
@@ -445,7 +445,7 @@ export default function HomeClient({ initialCities }: { initialCities: City[] })
         .aw-mql{animation:aw-mql 42s linear infinite}.aw-mqr{animation:aw-mqr 48s linear infinite}
         .aw-mql:hover,.aw-mqr:hover{animation-play-state:paused}
         .aw-prog{background:linear-gradient(90deg,#0284c7,#22d3ee,#10b981)}
-         .aw-hero-accent{height:4px;max-width:190px;border-radius:999px;background:#A5C9DE;margin-bottom:18px}
+         .aw-hero-accent{height:4px;max-width:190px;border-radius:999px;background:#65D9FF;margin-bottom:18px}
         @media (prefers-reduced-motion:reduce){.aw-hero-accent{animation:none}}
         .aw-season-label{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12px;font-weight:700;color:#bae6fd}
         @media (max-width:639px){
