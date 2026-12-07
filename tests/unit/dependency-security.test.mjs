@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
 const expected = Object.freeze({
+  'node_modules/cross-spawn': [7, 1, 2],
   'node_modules/source-map-js': [1, 2, 2],
   'node_modules/flatted': [3, 4, 2],
   'node_modules/js-yaml': [4, 3, 2],

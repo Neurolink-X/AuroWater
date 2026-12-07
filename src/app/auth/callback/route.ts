@@ -6,6 +6,9 @@ import type { CookieOptions } from '@supabase/ssr';
 import type { EmailOtpType } from '@supabase/supabase-js';
 import { ensureProfileForUser } from '@/lib/auth/ensure-profile';
 import { referralReturnPath } from '@/lib/referrals/invite-paths';
+import { activeGoogleCustomer, googleClaims, googleIdentityAllowed, googleOriginAllowed, googleReturnPath, googleServerEnabled } from '@/lib/auth/google-customer';
+import { createServiceClient } from '@/utils/supabase/server';
+import type { ProfileRow } from '@/lib/db/types';
 
 type CookieToSet = {
   name: string;
@@ -25,7 +28,7 @@ function getSafeNextPath(
   if (!value) return defaultPath;
 
   // Allow only same-site relative paths.
-  if (!value.startsWith('/') || value.startsWith('//')) {
+  if (!value.startsWith('/') || value.startsWith('//') || /[\\\x00-\x1f\x7f]/.test(value) || value.length > 500) {
     return defaultPath;
   }
 
@@ -83,9 +86,14 @@ export async function GET(request: NextRequest) {
     type
   );
 
-  const redirectOrigin = getRedirectOrigin(requestUrl);
+  const googleFlow = requestUrl.pathname === '/auth/google/callback' || requestUrl.searchParams.get('flow') === 'google';
+  const brandedEmailFlow = requestUrl.searchParams.get('flow') === 'email';
+  const redirectOrigin = (googleFlow || brandedEmailFlow) && googleOriginAllowed(requestUrl) ? requestUrl.origin : getRedirectOrigin(requestUrl);
   const loginUrl = new URL('/auth/login', redirectOrigin);
 
+  if (googleFlow && (!googleServerEnabled() || !googleOriginAllowed(requestUrl))) {
+    return NextResponse.redirect(new URL('/auth/login?error=google_unavailable', requestUrl.origin));
+  }
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey =
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
@@ -125,19 +133,23 @@ setAll(cookies: CookieToSet[]) {
   });
 
   let authError: string | null = null;
+  let exchangedToken = '';
 
   if (code) {
-    const { error } =
+    const { data, error } =
       await supabase.auth.exchangeCodeForSession(code);
-
+    exchangedToken = data.session?.access_token ?? '';
     authError = error?.message ?? null;
   } else if (tokenHash && type) {
-    const { error } = await supabase.auth.verifyOtp({
+    const { data, error } = await supabase.auth.verifyOtp({
       type: type as EmailOtpType,
       token_hash: tokenHash,
     });
-
-    authError = error?.message ?? null;
+    exchangedToken = data.session?.access_token ?? '';
+    authError = error?.message ?? (!data.session && type !== 'email_change' ? 'No new session returned' : null);
+    if (brandedEmailFlow && type === 'email_change' && !error && !data.session) {
+      return NextResponse.redirect(new URL('/auth/email?status=email-change-pending',redirectOrigin));
+    }
   } else {
     authError = 'Missing authentication code or token.';
   }
@@ -166,7 +178,7 @@ setAll(cookies: CookieToSet[]) {
       authError
     );
 
-    return redirect('/auth/login?error=oauth_callback_failed');
+    return redirect(brandedEmailFlow ? '/auth/email?status=expired' : googleFlow ? '/auth/login?error=google_signin_failed' : '/auth/login?error=oauth_callback_failed');
   }
 
   const {
@@ -181,6 +193,44 @@ setAll(cookies: CookieToSet[]) {
     );
 
     return redirect('/auth/login?error=session_validation_failed');
+  }
+
+  // A real one-time signup token proves mailbox ownership; a password login
+  // against legacy server-confirmed accounts does not prove it.
+  if (brandedEmailFlow && !code && tokenHash && exchangedToken && type === 'signup' && user.email) {
+    try {
+      const email=user.email.trim().toLowerCase();
+      const {error}=await createServiceClient().auth.admin.updateUserById(user.id,{app_metadata:{aurotap_email_ownership_verified:email}});
+      if(error) console.warn('[auth/callback] Email ownership marker unavailable');
+    } catch { console.warn('[auth/callback] Email ownership marker unavailable'); }
+  }
+  if (brandedEmailFlow && !code && tokenHash && exchangedToken && (type === 'signup' || type === 'email_change')) {
+    if (type === 'email_change') await ensureProfileForUser(user);
+    await supabase.auth.signOut({scope:'local'}).catch(()=>{});
+    const response=redirect('/auth/email?status=confirmed');
+    for(const name of ['aw_session','aw_role'])response.cookies.set(name,'',{path:'/',maxAge:0});
+    response.headers.set('Cache-Control','no-store');
+    return response;
+  }
+
+  // The launch hook must attest the actual OAuth session, not a cached cookie or URL flag.
+  if (googleFlow || (googleServerEnabled() && googleClaims(exchangedToken).oauth)) {
+    const reject = async () => {
+      await supabase.auth.signOut({scope:'local'}).catch(()=>{});
+      const response = redirect('/auth/login?error=google_signin_failed');
+      for (const name of ['aw_session','aw_role']) response.cookies.set(name,'',{path:'/',maxAge:0});
+      response.headers.set('Cache-Control','no-store');
+      return response;
+    };
+    try {
+      if (!googleServerEnabled() || !googleClaims(exchangedToken).hook || !googleIdentityAllowed(user)) return await reject();
+      const {data:profile,error} = await createServiceClient().from('profiles').select('*').eq('id',user.id).maybeSingle();
+      if (error || !profile || !activeGoogleCustomer(profile as ProfileRow)) return await reject();
+      const destination = requestUrl.searchParams.has('next') ? '/auth/google/complete?returnTo='+encodeURIComponent(googleReturnPath(requestUrl.searchParams.get('next'))) : '/auth/google/complete';
+      const response=redirect(destination);
+      response.headers.set('Cache-Control','no-store');
+      return response;
+    } catch { return await reject(); }
   }
 
   let role: string;

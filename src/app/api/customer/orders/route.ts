@@ -3,6 +3,7 @@ import { NextRequest, after } from 'next/server';
 import { jsonErr, jsonOk } from '@/lib/api/json-response';
 import { computeExpectedTotal, totalsMatch } from '@/lib/api/order-pricing-server';
 import { requireRole, requireSupabaseAuth } from '@/lib/api/supabase-request';
+import { googleProfileComplete, googleRequiresProfile } from '@/lib/auth/google-customer';
 import {
   isPostgrestTableUnavailableError,
   isRlsOrPermissionDeniedError,
@@ -187,6 +188,7 @@ export async function POST(req: NextRequest) {
   const auth = await requireSupabaseAuth(req);
   if (!auth.ok) return auth.response;
   if (!requireRole(auth.ctx, 'customer')) return jsonErr('Forbidden', 403);
+  if (googleRequiresProfile(auth.ctx.user, auth.ctx.accessToken) && !googleProfileComplete(auth.ctx.user,auth.ctx.profile)) return jsonErr('Complete your customer profile before booking.',403,'GOOGLE_PROFILE_INCOMPLETE');
 
   let body: Record<string, unknown>;
   try {

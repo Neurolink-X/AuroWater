@@ -21,13 +21,11 @@ test('finance paginates rather than silently truncating revenue at the first Pos
   assert.match(api, /settlement_verified: false/);
   assert.match(read('src/app/admin/finance/page.tsx'), /not proof of UPI\/bank settlement/);
 });
-test('brand splash never blocks on font loading and mobile animations stay lightweight', () => {
-  const s = read('src/components/SplashController.tsx');
+test('native splash is the only branding screen and route loading does not delay ready content', () => {
   const layout = read('src/app/layout.tsx');
-  assert.match(s, /const MIN_SPLASH_MS = 0/);
-  assert.match(s, /const MAX_SPLASH_MS = 350/);
-  assert.match(s, /requestAnimationFrame\(hide\)/);
-  assert.doesNotMatch(s, /document\.fonts\?\.ready/);
-  assert.match(layout, /sp-failsafe \.01s linear \.75s/);
-  assert.match(layout, /@media \(pointer:coarse\)/);
+  const loading = read('src/app/loading.tsx');
+  assert.doesNotMatch(layout, /splashBootScript|splashCss|SplashController|id="app-splash"/);
+  assert.doesNotMatch(loading, /aurotap-mark\.svg|al-mark|setTimeout|useEffect/);
+  assert.match(loading, /role="status"/);
+  assert.match(layout, /startupImage: APPLE_STARTUP_IMAGES/);
 });

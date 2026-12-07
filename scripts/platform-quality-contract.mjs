@@ -141,6 +141,13 @@ const CROSS_ROLE_IMPACT = Object.freeze([
  * Shared files can affect multiple roles; ownership is not a lint exemption.
  */
 export const EXPLICIT_RUNTIME_OWNERS = Object.freeze({
+  'src/app/icons/launch-v1/[asset]/route.tsx': ['auth', 'booking'],
+  'src/app/layout.tsx': ['auth', 'booking'],
+  'src/app/loading.tsx': ['auth', 'booking'],
+  'src/app/manifest.ts': ['auth', 'booking'],
+  'src/components/auth/AuthPkceBridge.tsx': ['auth'],
+  'src/components/auth/GoogleAuthButton.tsx': ['auth'],
+  'src/lib/pwa/launch-assets.ts': ['auth', 'booking'],
   'src/app/(supplier)/supplier/settings/page.tsx': ['supplier'],
   'src/app/api/notifications/inbox/route.ts': ['notifications', 'auth'],
   'src/lib/routing/slot-safe-route.ts': ['dispatch', 'supplier', 'technician'],

@@ -36,6 +36,9 @@ import { writeSession } from '@/hooks/useAuth';
 import { setAuthGateCookies } from '@/lib/auth/client-gate-cookies';
 import { createClient } from '@/utils/supabase/client';
 import { referralReturnPath } from '@/lib/referrals/invite-paths';
+import GoogleAuthButton from '@/components/auth/GoogleAuthButton';
+import { googleUiEnabled } from '@/lib/auth/google-customer';
+import { bookingReturnPath, resumeGuestBooking } from '@/lib/auth/booking-handoff';
 
 /* -------------------------------------------------------------------------- */
 /* Validation                                                                 */
@@ -200,6 +203,7 @@ function LoginPageInner() {
     useState(false);
 
   const [loading, setLoading] = useState(false);
+  const [enableGoogle, setEnableGoogle] = useState(false);
 
   const [err, setErr] =
     useState<string | null>(null);
@@ -229,7 +233,7 @@ function LoginPageInner() {
     (urlError
       ? (() => {
           try {
-            return decodeURIComponent(urlError);
+            return urlError === 'google_signin_failed' ? 'Google sign-in could not finish. Existing email customers can sign in with their password and opt in to Google sign-in.' : urlError === 'google_unavailable' ? 'Google sign-in is currently unavailable. Please continue with email.' : decodeURIComponent(urlError);
           } catch {
             return urlError;
           }
@@ -295,7 +299,8 @@ function LoginPageInner() {
     try {
       const result = await authLogin(
         parsed.data.email,
-        parsed.data.password
+        parsed.data.password,
+        { enableGoogle }
       );
 
       const role =
@@ -316,6 +321,7 @@ function LoginPageInner() {
       );
 
       toast.success('Welcome back! 👋');
+      if (enableGoogle && !result.google_link_enabled) toast.info('Google linking requires verified email ownership. You can continue using your password or contact account support.');
 
       const sanitized = safeReturnTo(
         searchParams.get('returnTo')
@@ -341,8 +347,9 @@ function LoginPageInner() {
           ? sanitized : '/')
         : (sanitized && (sanitized.startsWith(`/${role}/`) || sanitized === `/${role}`)
           ? sanitized : dashboardFor(role));
-
-router.replace(destination);
+ 
+      if (role === 'customer') resumeGuestBooking(result.profile.id,destination);
+      router.replace(destination);
       
     } catch (error: unknown) {
       let message =
@@ -446,7 +453,7 @@ router.replace(destination);
               <Link
                 href="/"
                 className="inline-flex items-center gap-3 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
-                aria-label="AuroWater home"
+                aria-label="AuroTap home"
               >
                 <span className="flex h-11 w-11 items-center justify-center rounded-[14px] border border-white/10 bg-white/10 shadow-lg">
                   <Droplets className="h-6 w-6 text-cyan-300" />
@@ -454,7 +461,7 @@ router.replace(destination);
 
                 <span>
                   <span className="block text-lg font-black tracking-tight">
-                    AuroWater
+                    AuroTap
                   </span>
 
                   <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-white/45">
@@ -545,14 +552,14 @@ router.replace(destination);
               <Link
                 href="/"
                 className="flex items-center gap-2.5"
-                aria-label="AuroWater home"
+                aria-label="AuroTap home"
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 text-white shadow-sm">
                   <Droplets className="h-5 w-5" />
                 </span>
 
                 <span className="text-base font-black tracking-tight text-slate-950">
-                  AuroWater
+                  AuroTap
                 </span>
               </Link>
 
@@ -571,7 +578,7 @@ router.replace(destination);
                   </div>
 
                   <h2 className="text-[28px] font-black tracking-[-0.04em] text-slate-950 sm:text-3xl">
-                    Sign in to AuroWater
+                    Sign in to AuroTap
                   </h2>
 
                   <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
@@ -580,6 +587,7 @@ router.replace(destination);
                   </p>
                 </div>
 
+                <GoogleAuthButton returnTo={searchParams.get('returnTo')} disabled={loading}/>
                 {/* Form */}
                 <form
                   onSubmit={(event) => {
@@ -770,6 +778,7 @@ router.replace(destination);
                     </div>
                   )}
 
+                  {googleUiEnabled && <label className="mt-4 flex items-start gap-2 text-xs text-slate-600"><input type="checkbox" checked={enableGoogle} onChange={e=>setEnableGoogle(e.target.checked)} className="mt-0.5"/> <span>For verified customer accounts: allow future Google sign-in with this email.</span></label>}
                   {/* Submit */}
                   <button
                     type="submit"
@@ -809,7 +818,7 @@ router.replace(destination);
                     <div className="h-px flex-1 bg-slate-100" />
 
                     <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-300">
-                      New to AuroWater?
+                      New to AuroTap?
                     </span>
 
                     <div className="h-px flex-1 bg-slate-100" />
@@ -819,7 +828,7 @@ router.replace(destination);
                   <Link
                     href={referralReturnPath(searchParams.get('returnTo'))
                       ? `/auth/register?role=customer&returnTo=${encodeURIComponent(referralReturnPath(searchParams.get('returnTo'))!)}`
-                      : '/auth/register'}
+                      : bookingReturnPath(searchParams.get('returnTo')) ? '/auth/register?role=customer&returnTo='+encodeURIComponent(bookingReturnPath(searchParams.get('returnTo'))!) : '/auth/register'}
                     className="group flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-800 transition hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/10"
                   >
                     Create a free account

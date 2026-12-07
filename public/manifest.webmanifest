@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "AuroTap",
-  "short_name": "AuroTap",
+  "name": "AuroTap.in",
+  "short_name": "AuroTap.in",
   "description": "Reliable water delivery, plumber services, and trusted home water services, delivered to your doorstep by AuroTap.",
   "lang": "en-IN",
   "dir": "ltr",
@@ -11,30 +11,39 @@
   "orientation": "any",
   "background_color": "#F8FAFC",
   "theme_color": "#F8FAFC",
-  "categories": ["shopping", "utilities", "lifestyle"],
+  "categories": [
+    "shopping",
+    "utilities",
+    "lifestyle"
+  ],
   "prefer_related_applications": false,
-  "launch_handler": { "client_mode": ["navigate-existing", "auto"] },
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  },
   "icons": [
     {
-      "src": "/icons/icon-192x192.png",
+      "src": "/icons/launch-v1/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-512x512.png",
+      "src": "/icons/launch-v1/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-maskable-192x192.png",
+      "src": "/icons/launch-v1/maskable-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/icons/icon-maskable-512x512.png",
+      "src": "/icons/launch-v1/maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -46,14 +55,26 @@
       "short_name": "Orders",
       "description": "Track your water and service orders",
       "url": "/orders",
-      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "/icons/icon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     },
     {
       "name": "Contact Support",
       "short_name": "Support",
       "description": "Talk to the AuroTap team",
       "url": "/contact",
-      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192", "type": "image/png" }]
+      "icons": [
+        {
+          "src": "/icons/icon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

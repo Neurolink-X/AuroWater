@@ -1,4 +1,5 @@
 import { SESSION_MAX_AGE_SECONDS } from '@/lib/auth/session-lifetime';
+import { activeGoogleCustomer, googleServerEnabled } from '@/lib/auth/google-customer';
 import { NextRequest } from 'next/server';
 
 import {
@@ -429,6 +430,19 @@ const {
     );
   }
 
+  // Explicit password-proven opt-in. Never infer consent from an email match.
+  let googleLinkEnabled = false;
+  if (body.enable_google === true && googleServerEnabled() && activeGoogleCustomer(resolved)) {
+    const verifiedLoginEmail = data.session.user.email?.trim().toLowerCase();
+    if (verifiedLoginEmail && verifiedLoginEmail === email && data.session.user.app_metadata?.aurotap_email_ownership_verified === email) {
+      try {
+        const { error: linkError } = await createServiceClient().auth.admin.updateUserById(resolved.id, {app_metadata:{aurotap_google_link_approved_email:verifiedLoginEmail}});
+        if (linkError) console.warn('[auth/login] Google opt-in could not be saved');
+        else googleLinkEnabled = true;
+      } catch { console.warn('[auth/login] Google opt-in could not be saved'); }
+    }
+  }
+
   /*
    * Non-blocking last-seen update.
    */
@@ -466,6 +480,7 @@ const {
 
       profile:
         resolved,
+      ...(body.enable_google === true ? {google_link_enabled:googleLinkEnabled} : {}),
     });
 
   response.cookies.set(

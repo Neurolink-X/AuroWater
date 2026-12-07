@@ -5,7 +5,7 @@ import './globals.css';
 import AuthPkceBridge from '@/components/auth/AuthPkceBridge';
 import RootChrome from '@/components/layout/RootChrome';
 import ScrollReveal from '@/components/ScrollReveal';
-import SplashController from '@/components/SplashController';
+import { APPLE_STARTUP_IMAGES, LAUNCH_NAME } from '@/lib/pwa/launch-assets';
 import { LanguageProvider } from '@/lib/i18n/LanguageContext';
 import { getSiteUrl } from '@/lib/env';
 import { canIndexDeployment } from '@/lib/seo-policy';
@@ -82,117 +82,7 @@ const OG_IMAGE = {
   type: 'image/png',
 } as const;
 
-/* ──────────────────────────────────────────────────────────────────────────
- * Splash screen
- *
- * How it works (simple version):
- *
- *  1. A tiny script in <head> runs BEFORE the first paint. It decides
- *     "show splash or not" and sets  <html data-splash="show">.
- *  2. The splash is plain HTML + inline CSS. It paints with the very first
- *     HTML bytes: no JS bundle, no image request chain, no flash of white.
- *  3. SplashController (client) fades it out as soon as the app is ready,
- *     but never earlier than MIN_SPLASH_MS (so it does not blink).
- *  4. FAIL-SAFE: even if JavaScript never runs, CSS hides it by itself
- *     after ~2.6s. It can never trap the user.
- *
- * Shown: once per session when the installed app (PWA) is opened.
- *        Also on the first visit of a browser session if SPLASH_ON_WEB.
- * Never: for Googlebot, Lighthouse/PageSpeed, headless browsers,
- *        reloads inside the same session, or users with JavaScript off.
- *
- * Colours are chosen to match manifest.webmanifest (background_color and
- * theme_color #F8FAFC) so Android's own splash flows into this one with
- * no colour jump.
- * ──────────────────────────────────────────────────────────────────────── */
-
-//const SPLASH_ON_WEB = true; // false = installed app only
-const SPLASH_ON_WEB = false; // native PWA splash is sufficient; avoid a second branded blocking overlay
-const SPLASH_SESSION_KEY = 'aurotap_splash_seen';
-
-const splashBootScript = `(function(){try{
-var d=document.documentElement;
-if(navigator.webdriver||/googlebot|bingbot|crawler|spider|lighthouse|pagespeed|gtmetrix|headlesschrome|prerender/i.test(navigator.userAgent))return;
-var app=window.matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches||navigator.standalone===true;
-if(!app&&!${SPLASH_ON_WEB})return;
-// The operating system already displays the PWA launch splash. Do not stack a second overlay.
-if(app)return;
-if(sessionStorage.getItem('${SPLASH_SESSION_KEY}'))return;
-sessionStorage.setItem('${SPLASH_SESSION_KEY}','1');
-d.setAttribute('data-splash','show');
-}catch(e){}})();`;
-
-// Inline = zero extra network request, so the splash styles are ready at first paint.
-const splashCss = `
-#app-splash{display:none}
-html[data-splash] #app-splash{
-  position:fixed;inset:0;z-index:100000;display:grid;place-items:center;
-  background:#F8FAFC;opacity:1;visibility:visible;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  transition:opacity .35s ease,visibility 0s linear .35s;
-}
-html[data-splash="show"] #app-splash{animation:sp-failsafe .01s linear .75s forwards}
-html[data-splash="done"] #app-splash{opacity:0;visibility:hidden;animation:none}
-.sp-stage{display:flex;flex-direction:column;align-items:center;text-align:center}
-.sp-orb{position:relative;display:grid;place-items:center;width:132px;height:132px}
-.sp-ring{
-  position:absolute;inset:0;border-radius:50%;border:2px solid #0284C7;
-  opacity:0;transform:scale(.5);will-change:transform,opacity;
-  animation:sp-ripple 1.9s cubic-bezier(.22,.61,.36,1) infinite;
-}
-.sp-ring:nth-child(2){animation-delay:.63s}
-.sp-ring:nth-child(3){animation-delay:1.26s}
-.sp-mark{
-  position:relative;width:76px;height:76px;object-fit:contain;
-  animation:sp-settle .6s cubic-bezier(.22,1,.36,1) both;
-}
-.sp-name{
-  margin:22px 0 0;color:#0F172A;letter-spacing:-.01em;
-  font:800 28px/1 var(--font-brand),system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-}
-.sp-tag{
-  margin:10px 0 0;color:#475569;
-  font:500 14px/1.3 var(--font-sans),system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-}
-@keyframes sp-ripple{0%{transform:scale(.5);opacity:.5}100%{transform:scale(1.35);opacity:0}}
-@keyframes sp-settle{from{transform:scale(.88)}to{transform:scale(1)}}
-@keyframes sp-failsafe{to{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:reduce){
-  .sp-ring{animation:none;opacity:.18;transform:scale(1)}
-  .sp-ring:nth-child(n+2){display:none}
-  .sp-mark{animation:none}
-}
-@media (pointer:coarse){
-  .sp-ring{animation:none;opacity:.16;transform:scale(1)}
-  .sp-ring:nth-child(n+2){display:none}
-}
-`;
-
-/*
- * iOS launch images: [CSS width, CSS height, pixel ratio].
- * Generate the files once (they must exist in /public/splash):
- *   npx pwa-asset-generator public/splash-logo.svg public/splash \
- *     --background "#F8FAFC" --splash-only --portrait-only --type jpeg
- * Check the file names it writes match `apple-splash-{pixelW}-{pixelH}.jpg`.
- */
-const IOS_SPLASH: ReadonlyArray<readonly [number, number, number]> = [
-  [440, 956, 3], // iPhone 16 Pro Max / 17 Pro Max
-  [430, 932, 3], // iPhone 16 Plus / 15 Plus / 14 Pro Max
-  [420, 912, 3], // iPhone Air
-  [402, 874, 3], // iPhone 16 Pro / 17 / 17 Pro
-  [393, 852, 3], // iPhone 16 / 15 / 15 Pro / 14 Pro
-  [390, 844, 3], // iPhone 14 / 13 / 12 / 16e
-  [414, 896, 2], // iPhone 11 / XR
-  [375, 667, 2], // iPhone SE / 8
-  [834, 1194, 2], // iPad Pro 11"
-  [820, 1180, 2], // iPad Air / iPad 10.9"
-];
-
-const APPLE_STARTUP_IMAGES = IOS_SPLASH.map(([w, h, r]) => ({
-  url: `/splash/apple-splash-${w * r}-${h * r}.jpg`,
-  media: `(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${r}) and (orientation: portrait)`,
-}));
-
+// Native OS launch artwork only; never put a second splash in the document.
 /* ──────────────────────────────────────────────────────────────────────────
  * Viewport
  *
@@ -292,9 +182,9 @@ export const metadata: Metadata = {
 
   appleWebApp: {
     capable: true,
-    title: APP_NAME,
+    title: LAUNCH_NAME,
     statusBarStyle: 'default',
-    // One launch image per device size (see IOS_SPLASH above).
+    // Static startup artwork for supported iOS device sizes.
     startupImage: APPLE_STARTUP_IMAGES,
   },
 
@@ -399,10 +289,6 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        {/* ── Splash: decide show/skip BEFORE first paint, then style it ── */}
-        <script dangerouslySetInnerHTML={{ __html: splashBootScript }} />
-        <style dangerouslySetInnerHTML={{ __html: splashCss }} />
-
         {/* ── Supabase: open the connection early so the first API call is faster ── */}
         {SUPABASE_ORIGIN ? (
           <>
@@ -430,35 +316,6 @@ export default function RootLayout({
         }}
         suppressHydrationWarning
       >
-        {/* ── Splash: first thing in <body>, so it paints first ──
-            Hidden by default (display:none). Only shows when the boot script
-            sets data-splash="show". aria-hidden: screen readers skip it. */}
-        <div id="app-splash" aria-hidden="true">
-          <div className="sp-stage">
-            <div className="sp-orb">
-              <span className="sp-ring" />
-              <span className="sp-ring" />
-              <span className="sp-ring" />
-              {/* Plain <img> on purpose: the splash must not wait for any JS or image pipeline. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                className="sp-mark"
-                src="/aurotap-mark.svg"
-                alt=""
-                width={76}
-                height={76}
-                decoding="sync"
-                fetchPriority="high"
-              />
-            </div>
-            <p className="sp-name">{APP_NAME}</p>
-            <p className="sp-tag">Fresh water. Trusted home services.</p>
-          </div>
-        </div>
-
-        {/* Hides the splash when the app is ready (min time, max time, fonts) */}
-        <SplashController />
-
         {/* Scroll reveal: mounted once for the whole site */}
         <ScrollReveal />
 

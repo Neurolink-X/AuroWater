@@ -1,0 +1,15 @@
+{
+  "confirmation": "Confirm your AuroTap email",
+  "recovery": "Reset your AuroTap password",
+  "invite": "You’re invited to AuroTap",
+  "magic_link": "Your AuroTap sign-in link",
+  "email_change": "Confirm your AuroTap email change",
+  "reauthentication": "Your AuroTap verification code",
+  "password_changed": "Your AuroTap password changed",
+  "email_changed": "Your AuroTap email changed",
+  "phone_changed": "Your AuroTap mobile number changed",
+  "identity_linked": "A sign-in method was linked to AuroTap",
+  "identity_unlinked": "A sign-in method was removed from AuroTap",
+  "mfa_factor_enrolled": "AuroTap security method added",
+  "mfa_factor_unenrolled": "AuroTap security method removed"
+}

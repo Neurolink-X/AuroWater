@@ -4,7 +4,7 @@ import { jsonErr, jsonOk } from '@/lib/api/json-response';
 import { isSupabaseConfigured } from '@/lib/db/supabase';
 import { createSupabaseAnonClient } from '@/lib/db/supabase-server';
 import { createServiceClient } from '@/utils/supabase/server';
-import { getSiteUrl } from '@/lib/env';
+import { authEmailOrigin } from '@/lib/auth/email-origin';
 import { checkRateLimit } from '@/lib/rate-limit';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -92,8 +92,7 @@ export async function POST(req: NextRequest) {
     return jsonErr('Enter a valid email address or 10-digit Indian mobile number.', 400);
   }
 
-  const configuredOrigin = process.env.NEXT_PUBLIC_APP_URL?.trim() || getSiteUrl();
-  const origin = configuredOrigin.replace(/\/$/, '');
+  const origin = authEmailOrigin();
   const redirectTo = `${origin}/auth/update-password`;
 
   // Always return the same success message for unknown users and phone
